@@ -1,5 +1,5 @@
 //! The parameter and context checks of the system calls
-//! (`kernel/tkernel/check.h`). Each can be turned off in `config/config.h`.
+//! (the C `check.h`). Each can be turned off in `config/config.h`.
 
 use trs_types::{ATR, CNF_MAX_TSKID, CNF_MAX_TSKPRI, ER, ID, PRI, TMO, TSK_SELF};
 

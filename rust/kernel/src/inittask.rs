@@ -8,7 +8,7 @@ use trs_types::{ER, INT, T_CTSK};
 
 use crate::sysinit::system_message;
 
-// As in `include/sys/inittask.h`
+// As in the C `inittask.h`
 const PRIORITY: trs_types::PRI = 1;
 const STACK_SIZE: usize = 1024;
 
