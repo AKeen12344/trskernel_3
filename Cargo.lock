@@ -43,6 +43,10 @@ dependencies = [
 [[package]]
 name = "trs-drivers"
 version = "0.1.0"
+dependencies = [
+ "trs-kernel",
+ "trs-types",
+]
 
 [[package]]
 name = "trs-kernel"
