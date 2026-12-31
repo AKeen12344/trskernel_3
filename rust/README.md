@@ -13,7 +13,7 @@ repository root.
 | `bsp-esp32c6` | ESP32-C6 board | Interrupt controller and timer |
 | `drivers` | Device drivers | Empty |
 | `syslib` | System library (`lib/libtk/`) | Locks and memory allocation |
-| `monitor` | Debug monitor (`lib/libtm/`) | Empty |
+| `monitor` | Debug monitor (`lib/libtm/`) | Console input and output, `tm_printf`, `tm_sprintf` |
 
 ## Types and configuration
 

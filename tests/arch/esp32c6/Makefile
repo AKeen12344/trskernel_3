@@ -43,7 +43,7 @@ CONFIG := $(OUT)/config/config.h
 endif
 
 DIRS := kernel/tkernel kernel/usermain \
-        lib/libtm kernel/sysdepend/cpu/core/riscv
+        kernel/sysdepend/cpu/core/riscv
 
 SRCS := $(foreach d,$(DIRS),$(wildcard $(ROOT)/$(d)/*.c))
 OBJS := $(patsubst $(ROOT)/%.c,$(OUT)/%.o,$(SRCS)) \

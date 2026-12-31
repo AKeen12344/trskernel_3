@@ -21,11 +21,6 @@
 
 /* ===== System dependencies definitions ================================ */
 
-#ifdef _IOTE_M367_
-#include "sysdepend/iote_m367/machine.h"
-#define Csym(sym) sym
-#endif
-
 #ifdef _IOTE_STM32L4_
 #include "sysdepend/iote_stm32l4/machine.h"
 #define Csym(sym) sym

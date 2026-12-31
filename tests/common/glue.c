@@ -6,6 +6,9 @@
 
 int		board_status = 2;
 const char	*board_expect;
+UB		*tm_capture;		/* when set, console output goes here */
+int		tm_captured;
+const UB	*tm_input;		/* when set, console input comes from here */
 
 EXPORT void knl_startup_hw( void )	{ board_init(); }
 EXPORT void knl_shutdown_hw( void )	{ board_exit(board_status); }
@@ -29,6 +32,10 @@ EXPORT void tm_snd_dat( const UB *buf, INT size )
 	static int	match;
 
 	for ( ; size > 0; size--, buf++ ) {
+		if ( tm_capture != NULL ) {
+			tm_capture[tm_captured++] = *buf;
+			continue;
+		}
 		if ( board_expect != NULL ) {
 			match = ( *buf == (UB)board_expect[match] )? match + 1: 0;
 			if ( board_expect[match] == '\0' ) {
@@ -42,7 +49,7 @@ EXPORT void tm_snd_dat( const UB *buf, INT size )
 
 EXPORT void tm_rcv_dat( UB *buf, INT size )
 {
-	while ( size-- > 0 ) *buf++ = 0;
+	while ( size-- > 0 ) *buf++ = (tm_input != NULL)? *tm_input++: 0;
 }
 
 /* The reset code calls main(); the kernel entry is knl_main() */

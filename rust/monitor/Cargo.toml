@@ -4,3 +4,7 @@ description = "The debug monitor (libtm)"
 version.workspace = true
 edition.workspace = true
 
+
+[dependencies]
+trs-types = { path = "../types" }
+trs-kernel = { path = "../kernel" }
