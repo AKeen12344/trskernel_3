@@ -2,6 +2,8 @@
 //! and pins at reset, and what the kernel asks of a board after that.
 
 mod clock;
+#[cfg(all(use_tmonitor, tm_com_serial_dev))]
+mod tm_com;
 
 use trs_types::{ER, E_NOSPT, E_OK, E_PAR, W};
 

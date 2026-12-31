@@ -1,8 +1,9 @@
-//! Turn `config/config.h` and `config/config_func.h` into Rust.
+//! Turn `config/config.h`, `config/config_func.h` and `config/config_tm.h` into
+//! Rust.
 //!
 //! While the kernel is partly C, those headers are the one place the options
 //! are set. Every switch that is on becomes a `cfg` flag, named in lower case.
-//! This reads only the simple forms the two headers use, and stops at any other.
+//! This reads only the simple forms those headers use, and stops at any other.
 //!
 //! `TRS_CONFIG_H` names a replacement for `config.h`, for test variants.
 
@@ -30,6 +31,7 @@ fn main() {
     }
     read(&config, &mut defines);
     read(&root.join("config_func.h"), &mut defines);
+    read(&root.join("config_tm.h"), &mut defines);
 
     // Every name the headers can test must be declared to the compiler
     let mut out = String::new();
@@ -39,7 +41,10 @@ fn main() {
             continue;
         }
         let flag = name.to_lowercase();
-        if name.starts_with("USE_") || name.starts_with("CHK_") {
+        if ["USE_", "CHK_", "TM_COM_"]
+            .iter()
+            .any(|p| name.starts_with(p))
+        {
             println!("cargo:rustc-check-cfg=cfg({flag})");
             known.push(flag.clone());
             if *value != Some(0) {

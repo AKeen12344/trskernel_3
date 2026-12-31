@@ -41,8 +41,7 @@ CONFIG  := $(BUILD)/config/config.h
 endif
 
 # The C that is left. The kernel and its CPU layer are in the Rust library.
-DIRS := kernel/tkernel kernel/usermain \
-        lib/libtm
+DIRS := kernel/tkernel kernel/usermain
 
 SRCS := $(foreach d,$(DIRS),$(wildcard $(ROOT)/$(d)/*.c $(ROOT)/$(d)/*.S))
 OBJS := $(patsubst $(ROOT)/%,$(BUILD)/%.o,$(SRCS)) \
