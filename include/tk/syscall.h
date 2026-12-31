@@ -19,10 +19,6 @@
 #ifndef __TK_SYSCALL_H__
 #define __TK_SYSCALL_H__
 
-#ifdef CPU_CORE_ARMV8M
-#include "sysdepend/cpu/core/armv8m/syscall.h"
-#endif
-
 /* Task creation */
 #define TSK_SELF	0		/* Its own task specify */
 #define TPRI_INI	0		/* Specify priority at task startup */
