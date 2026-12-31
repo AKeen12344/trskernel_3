@@ -11,7 +11,7 @@ repository root.
 | `arch-riscv` | CPU layer for RISC-V | Context switch and traps |
 | `bsp-stm32l4` | STM32L4 board | Vector table, clocks, pins, board hooks, system timer |
 | `bsp-esp32c6` | ESP32-C6 board | Interrupt controller and timer |
-| `drivers` | Device drivers | Empty |
+| `drivers` | Device drivers (`device/`) | `msdrvif` and the STM32L4 serial, I2C and A/D sample drivers |
 | `syslib` | System library (`lib/libtk/`) | Locks and memory allocation |
 | `monitor` | Debug monitor (`lib/libtm/`) | Console input and output, `tm_printf`, `tm_sprintf` |
 

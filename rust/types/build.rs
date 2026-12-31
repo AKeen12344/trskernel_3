@@ -1,5 +1,5 @@
-//! Turn `config/config.h`, `config/config_func.h` and `config/config_tm.h` into
-//! Rust.
+//! Turn `config/config.h`, `config/config_func.h`, `config/config_tm.h` and
+//! `config/config_device.h` into Rust.
 //!
 //! While the kernel is partly C, those headers are the one place the options
 //! are set. Every switch that is on becomes a `cfg` flag, named in lower case.
@@ -32,6 +32,7 @@ fn main() {
     read(&config, &mut defines);
     read(&root.join("config_func.h"), &mut defines);
     read(&root.join("config_tm.h"), &mut defines);
+    read(&root.join("config_device.h"), &mut defines);
 
     // Every name the headers can test must be declared to the compiler
     let mut out = String::new();
@@ -41,7 +42,7 @@ fn main() {
             continue;
         }
         let flag = name.to_lowercase();
-        if ["USE_", "CHK_", "TM_COM_"]
+        if ["USE_", "CHK_", "TM_COM_", "DEVCNF_USE_"]
             .iter()
             .any(|p| name.starts_with(p))
         {
