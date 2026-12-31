@@ -85,7 +85,7 @@ Limits of the port so far:
 
 ## Behavior to know about before porting
 
-- `ALWAYS_FPU_ATR` in `config/config.h` is only implemented for Armv8-M. On
+- `ALWAYS_FPU_ATR` in `config/config.h` was only implemented for Armv8-M. On
   Armv7-M a task that uses the FPU must be created with `TA_FPU`, or its
   s16-s31 are not saved across task switches.
 - The device manager uses one of the `CNF_MAX_FLGID` event flags.
