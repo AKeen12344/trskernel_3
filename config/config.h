@@ -24,7 +24,6 @@
 	in the development environment.
 
 	Example
-	  #define _IOTE_M367_
 	  #define _IOTE_STM32L4_
  */
 

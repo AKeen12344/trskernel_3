@@ -77,7 +77,7 @@ Limits of the port so far:
 ## What this does not cover
 
 - Real hardware: STM32L4 clocks, pins, UART, I2C and ADC drivers
-- The M367 target, and the other processors whose sources are still here
+- The other processors whose sources are still here
 - Subsystems (`tk_def_ssy` is declared but not implemented), physical timers
 - The C libraries, CPU layers and board code, which are only partly covered
 - Timing accuracy and performance
