@@ -22,6 +22,7 @@ const CR1: usize = 0x00;
 const CR2: usize = 0x04;
 const CR3: usize = 0x08;
 const BRR: usize = 0x0C;
+const RQR: usize = 0x18;
 const ISR: usize = 0x1C;
 const ICR: usize = 0x20;
 const RDR: usize = 0x24;
@@ -36,7 +37,13 @@ const CR1_PEIE: u32 = 1 << 8;
 /// Word length and parity: M1, M0, PCE, PS
 const CR1_MODE: u32 = 1 << 28 | 1 << 12 | 1 << 10 | 1 << 9;
 const CR2_STOP: u32 = 3 << 12;
-const CR3_FLOW: u32 = 1 << 8 | 1 << 9;
+const CR3_RTSE: u32 = 1 << 8;
+const CR3_CTSE: u32 = 1 << 9;
+const RQR_SBKRQ: u32 = 1 << 1;
+/// The flow control bits of the mode (`DEV_SER_MODE_CTSEN` and `RTSEN`). They
+/// are not where CR3 has them
+const MODE_CTSEN: u32 = 0x8000;
+const MODE_RTSEN: u32 = 0x4000;
 const ISR_ERRORS: u32 = 0xF;
 const ISR_RXNE: u32 = 1 << 5;
 const ISR_TXE: u32 = 1 << 7;
@@ -115,7 +122,14 @@ pub unsafe fn start(unit: u32) {
     EnableInt(intno, PRIORITY);
 
     write(register_of(unit, CR2), mode & CR2_STOP);
-    write(register_of(unit, CR3), mode & CR3_FLOW);
+    let mut flow = 0;
+    if mode & MODE_CTSEN != 0 {
+        flow |= CR3_CTSE;
+    }
+    if mode & MODE_RTSEN != 0 {
+        flow |= CR3_RTSE;
+    }
+    write(register_of(unit, CR3), flow);
     write(
         register_of(unit, BRR),
         DIVIDER[unit as usize].load(Ordering::Relaxed),
@@ -148,6 +162,11 @@ pub unsafe fn send(unit: u32, value: UB) -> ER {
     write(register_of(unit, TDR), u32::from(value));
     set(register_of(unit, CR1), CR1_TXEIE);
     E_OK
+}
+
+/// Send a break after the byte now going out.
+pub unsafe fn send_break(unit: u32) {
+    write(register_of(unit, RQR), RQR_SBKRQ);
 }
 
 /// Clock the port and define its interrupt. Returns the interrupt, its

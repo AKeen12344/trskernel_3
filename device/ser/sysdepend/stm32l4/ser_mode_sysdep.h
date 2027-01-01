@@ -27,8 +27,8 @@
 #define	DEV_SER_MODE_1STOP	(0x00000000)	/* Stop-bit 1bit */
 #define	DEV_SER_MODE_2STOP	(0x00002000)	/* Stop-bit 2bit */
 
-#define DEV_SER_MODE_PODD	(0x00000400)	/* parity Odd */
-#define DEV_SER_MODE_PEVEN	(0x00000600)	/* parity Even */
+#define DEV_SER_MODE_PODD	(0x00000600)	/* parity Odd */
+#define DEV_SER_MODE_PEVEN	(0x00000400)	/* parity Even */
 #define DEV_SER_MODE_PNON	(0x00000000)	/* parity None */
 
 #define	DEV_SER_MODE_CTSEN	(0x00008000)	/* CTS Hard flow control enable */

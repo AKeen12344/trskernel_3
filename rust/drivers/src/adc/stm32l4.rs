@@ -130,9 +130,8 @@ pub unsafe fn convert(unit: u32, channel: INT, size: INT, buf: *mut UW) -> W {
     let mut sequence = register_of(unit, SQR1);
     write(sequence, size.wrapping_sub(1) as u32);
 
-    // As in the C, the channels are packed every 6 bits from bit 6, moving on
-    // only past bit 31. That is wrong from the fifth channel, which belongs at
-    // the start of the next register
+    // Channel numbers go every 6 bits: four in SQR1, above the length, then
+    // five in each register after it
     let mut next_channel = channel as u32;
     let mut position = 6;
     let mut left = size;
@@ -140,7 +139,7 @@ pub unsafe fn convert(unit: u32, channel: INT, size: INT, buf: *mut UW) -> W {
         set(sequence, next_channel << position);
         next_channel = next_channel.wrapping_add(1);
         position += 6;
-        if position >= 32 {
+        if position > 24 {
             position = 0;
             sequence += 4;
             write(sequence, 0);

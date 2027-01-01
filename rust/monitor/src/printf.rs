@@ -213,6 +213,9 @@ mod enabled {
                             end = end.add(1);
                         }
                     }
+                    // The precision only limits a string; below, what is left
+                    // of it would be written as zeros
+                    precision = 0;
                 }
                 b'c' => {
                     let p = end.sub(1);
@@ -233,7 +236,7 @@ mod enabled {
 
             let length = end.cast_const().offset_from(start) as i16;
             let mut n = length;
-            // For `%s`, a precision longer than the string adds leading zeros
+            // What the precision asks for beyond a number's digits is zeros
             precision = precision.wrapping_sub(n);
             if precision > 0 {
                 n = n.wrapping_add(precision);
