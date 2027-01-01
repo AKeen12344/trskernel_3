@@ -177,9 +177,8 @@ unsafe extern "C" fn on_event(intno: UINT) {
 }
 
 unsafe extern "C" fn on_error(intno: UINT) {
-    // As in the C, the event interrupt is the one cleared
-    let intno = intno - 1;
-    let Some(unit) = unit_of(intno) else {
+    // The units are listed by their event interrupt, one below this one
+    let Some(unit) = unit_of(intno - 1) else {
         return;
     };
     let t = transfer(unit);

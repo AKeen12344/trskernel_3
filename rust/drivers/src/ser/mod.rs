@@ -18,21 +18,22 @@ use crate::msdrvif::T_MSDI;
 const UNITS: usize = 5;
 const BUFFER_SIZE: u32 = 50;
 
-// Attribute data numbers (`T_DN_SER_ATR`). There is also TDN_SER_BREAK (-105),
-// but as in the C it has no size, so reading or writing it is an E_PAR and a
-// break cannot be sent.
+// Attribute data numbers (`T_DN_SER_ATR`)
 const TDN_SER_MODE: W = -100;
 const TDN_SER_SPEED: W = -101;
 const TDN_SER_SNDTMO: W = -102;
 const TDN_SER_RCVTMO: W = -103;
 const TDN_SER_COMERR: W = -104;
+/// Write only: a value other than 0 sends a break
+const TDN_SER_BREAK: W = -105;
 
 /// The receive buffer overflowed
 const ERR_OVERFLOW: UW = 1 << 7;
 
-// Defaults (`ser_cnf.h`): CTS, RTS, 8 bits, 1 stop bit, no parity
+// Defaults: 8 bits, 1 stop bit, no parity, no flow control. `ser_cnf.h` asked
+// for CTS and RTS but never got them, and the board has no pins set up for them
 const DEFAULT_SPEED: UW = 115_200;
-const DEFAULT_MODE: UW = 0x0000_8000 | 0x0000_4000;
+const DEFAULT_MODE: UW = 0;
 
 /// A ring buffer shared with the interrupt handler.
 #[repr(C)]
@@ -140,7 +141,7 @@ unsafe fn failed(unit: u32, error: UW) {
 unsafe fn attribute_size(req: *mut T_DEVREQ) -> ER {
     (*req).asize = match (*req).start {
         TDN_EVENT | TDN_SER_MODE | TDN_SER_SPEED | TDN_SER_COMERR | TDN_SER_SNDTMO
-        | TDN_SER_RCVTMO => 4,
+        | TDN_SER_RCVTMO | TDN_SER_BREAK => 4,
         _ => return E_PAR,
     };
     E_OK
@@ -150,6 +151,9 @@ unsafe fn read_attribute(d: *mut Dcb, req: *mut T_DEVREQ) -> ER {
     let err = attribute_size(req);
     if err != E_OK || (*req).size == 0 {
         return err;
+    }
+    if (*req).start == TDN_SER_BREAK {
+        return E_PAR;
     }
     let out = (*req).buf.cast::<u32>();
     *out = match (*req).start {
@@ -187,6 +191,11 @@ unsafe fn write_attribute(d: *mut Dcb, req: *mut T_DEVREQ) -> ER {
         }
         TDN_SER_SNDTMO => (*d).send_timeout = value as TMO,
         TDN_SER_RCVTMO => (*d).receive_timeout = value as TMO,
+        TDN_SER_BREAK => {
+            if value != 0 {
+                stm32l4::send_break((*d).unit);
+            }
+        }
         _ => return E_PAR,
     }
     E_OK
@@ -246,8 +255,8 @@ unsafe fn write_data(d: *mut Dcb, req: *mut T_DEVREQ) -> ER {
         if used < 0 {
             used += BUFFER_SIZE as W;
         }
-        // One more than fits: the buffer holds BUFFER_SIZE - 1 (as in the C)
-        (*req).asize = BUFFER_SIZE as W - used;
+        // One place stays empty, to tell a full buffer from an empty one
+        (*req).asize = BUFFER_SIZE as W - 1 - used;
         return err;
     }
     while left != 0 {

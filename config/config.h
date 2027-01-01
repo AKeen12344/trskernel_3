@@ -165,7 +165,7 @@
 #endif
 #define	USE_DSP			(0)	/* Use DSP */
 
-#define	ALWAYS_FPU_ATR		(1)	/* Always set the TA_FPU attribute on all tasks */
+#define	ALWAYS_FPU_ATR		(1)	/* No effect on the targets here */
 
 /*---------------------------------------------------------------------- */
 /* Use Physical timer.

@@ -107,7 +107,7 @@ run: $(ELF)
 		-semihosting-config enable=on,target=native -icount shift=5,sleep=off \
 		$(QEMUFLAGS) -kernel $(ELF) </dev/null
 
-# Run every variant with execution logging, then report kernel/tkernel coverage
+# Run every variant with execution logging, then report coverage of the Rust code
 VARIANTS := base fpu rdv
 coverage:
 	for v in $(VARIANTS); do \

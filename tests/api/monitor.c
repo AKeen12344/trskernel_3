@@ -39,8 +39,7 @@ static void strings( void )
 	FORMATS("0x20000000 0", F("%p %p"), (void*)0x20000000, (void*)0);
 	FORMATS("100% q", F("100%% %q"));
 	FORMATS("end ", F("end %"));
-	/* As the C did: a precision longer than the string pads with zeros */
-	FORMATS("[000abc]", F("[%.10s]"), "abc");
+	FORMATS("[abc][  abc][abc  ]", F("[%.10s][%5.10s][%-5.3s]"), "abc", "abc", "abc");
 }
 
 static void output( void )
