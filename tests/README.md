@@ -1,7 +1,8 @@
 # Kernel API tests
 
-Behavior tests for the kernel, written against the C version and run unchanged
-as modules are ported to Rust.
+Behavior tests for the kernel. The tests are in C and call the Rust kernel
+through its C interface. Most were written against the C kernel, before it was
+ported.
 
     make -C tests test                 # all three variants
     make -C tests run VARIANT=base     # or one of: base, fpu, rdv
@@ -26,22 +27,24 @@ STM32L4 board code is replaced, by `arch/armv7m/board.c` and
 `arch/armv7m/mps2.ld`: the tests build `rust/bsp-stm32l4` without its `board`
 feature, so nothing here runs that code.
 
-## Coverage of the core kernel
+## Coverage
 
-Coverage is measured for the C files in `kernel/tkernel` only, and the whole
-kernel is now Rust, so `coverage.py` reports that there is nothing to measure.
-The Rust kernel is run by the same tests, but its coverage is not measured.
+`make -C tests coverage` runs the three variants and reports, for each Rust
+file in the Arm test image, how many of its lines ran. The lines that did not
+are listed in `tests/build/coverage_missed.txt`. It is a report only: a low
+figure does not fail the run.
 
-Tests that only go through system calls live in most files of `api/`. Some
-lines need more than that:
+The code is optimised, so a line counts only if the compiler left code for it,
+and running is not the same as being checked. Not measured: the RISC-V code,
+the STM32L4 board files, and the STM32L4 drivers, which the tests leave out.
+
+Some lines need more than system calls to reach:
 
 - `api/white.c` and parts of `api/devio.c` call internal functions or set
   kernel variables directly, to reach guard code and internal services. These
   use the C names and layouts that the Rust kernel keeps for them.
 - The `base` run ends by calling `tk_ext_tsk()` from a handler, which is fatal
   by design. The other two runs end through the kernel's shutdown path.
-
-Line coverage says that code ran, not that every branch or result was checked.
 
 ## Layout
 
@@ -55,8 +58,8 @@ Line coverage says that code ran, not that every branch or result was checked.
 
 ## ESP32-C6
 
-The same tests run on the RISC-V port: the C kernel plus the CPU layer in
-`rust/arch-riscv` and `rust/bsp-esp32c6`.
+The same tests run on the RISC-V port: the Rust kernel with the CPU layer in
+`rust/arch-riscv` and the board code in `rust/bsp-esp32c6`.
 
     make -C tests/arch/esp32c6 test    # variants base and rdv, in the emulator
     make -C tests/arch/esp32c6 smoke   # board support alone
@@ -76,24 +79,15 @@ Limits of the port so far:
 
 ## What this does not cover
 
-- Real hardware: STM32L4 clocks, pins, UART, I2C and ADC drivers
-- The other processors whose sources are still here
-- Subsystems (`tk_def_ssy` is declared but not implemented), physical timers
-- The C libraries, CPU layers and board code, which are only partly covered
+- Real hardware: STM32L4 clocks, pins, UART, I2C, A/D and physical timers
+- The STM32L4 sample drivers, which are built only when turned on in `config/`
+- Subsystems (`tk_def_ssy` is declared but not implemented)
 - Timing accuracy and performance
 - Nested or higher-priority interrupts
 
-## Behavior to know about before porting
+## Things to know
 
-- `ALWAYS_FPU_ATR` in `config/config.h` was only implemented for Armv8-M. On
-  Armv7-M a task that uses the FPU must be created with `TA_FPU`, or its
-  s16-s31 are not saved across task switches.
+- On Armv7-M a task that uses the FPU must be created with `TA_FPU`, or its
+  s16-s31 are not saved across task switches. `ALWAYS_FPU_ATR` in
+  `config/config.h` has no effect.
 - The device manager uses one of the `CNF_MAX_FLGID` event flags.
-
-## Kernel bug found by these tests (fixed)
-
-On Armv7-M a task could hard fault when it exited with `tk_ext_tsk()`, or when
-it was restarted afterwards. `DORMANT_STACK_SIZE` in
-`kernel/sysdepend/cpu/core/armv7m/cpu_task.h` reserved 7 words, but the start
-frame written under the running stack is 17 words. It now reserves 17.
-Whether it triggered depended on the stack use of the task function.
