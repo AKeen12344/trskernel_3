@@ -1,6 +1,6 @@
 //! Error codes.
 //!
-//! Mirrors `include/tk/errno.h`. `tests/abi/abi.py` checks every item here against C.
+//! `include/tk/errno.h` is generated from this file by `tools/gen_headers.py`.
 
 use crate::ER;
 
