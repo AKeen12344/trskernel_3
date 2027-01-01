@@ -73,11 +73,9 @@ pub fn attributes(atr: ATR, valid: ATR) -> Result<(), ER> {
 }
 
 /// `CHK_CTX`: the caller may be made to wait.
-///
-/// # Safety
-/// Only the kernel calls this, in privileged mode.
-pub unsafe fn dispatch() -> Result<(), ER> {
-    if cfg!(chk_ctx) && crate::cpu::dispatch_disabled() {
+pub fn dispatch() -> Result<(), ER> {
+    // SAFETY: this only reads the dispatching and interrupt state
+    if cfg!(chk_ctx) && unsafe { crate::cpu::dispatch_disabled() } {
         return Err(trs_types::E_CTX);
     }
     Ok(())

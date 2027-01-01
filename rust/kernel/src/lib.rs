@@ -42,6 +42,7 @@ pub mod queue;
 pub mod ready_queue;
 #[cfg(all(use_legacy_api, use_rendezvous))]
 pub mod rendezvous;
+mod safe;
 #[cfg(use_semaphore)]
 pub mod semaphore;
 pub mod sysinit;
