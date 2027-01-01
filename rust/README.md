@@ -39,6 +39,17 @@ on it is safe Rust apart from its C interface, and denies
 `unsafe_op_in_unsafe_fn` so that each unsafe operation is marked. Semaphores
 are the first; the other modules still follow the C.
 
+## C headers
+
+Rust is the source, and C headers are being moved over to be generated from it:
+
+    cargo install cbindgen --version 0.29.4 --locked
+    python3 tools/gen_headers.py
+
+So far that is `include/tk/errno.h`. Commit what it writes; CI fails if a
+generated header differs from the Rust code. The other headers are still
+written by hand.
+
 ## How it links
 
 A C build links exactly one Rust static library: the `bsp-*` crate of its

@@ -21,6 +21,11 @@ jobs:
       - name: Install the toolchain in rust-toolchain.toml
         run: rustup toolchain install
       - run: cargo fmt --all -- --check
+      # Some C headers are generated from the Rust code, and committed
+      - name: Check the generated C headers
+        run: |
+          cargo install cbindgen --version 0.29.4 --locked
+          python3 tools/gen_headers.py --check
       # Each board package pulls in every crate its build uses
       - run: cargo clippy --release -p trs-bsp-stm32l4 --target thumbv7em-none-eabi -- -D warnings
       - run: cargo clippy --release -p trs-bsp-stm32l4 --target thumbv7em-none-eabihf -- -D warnings
