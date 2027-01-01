@@ -33,6 +33,6 @@
 #define MERCD(er)	( (ER)(er) )	/* Main error code */
 #endif /* _in_asm_source_ */
 
-@GENERATED@
+@CONSTANTS@
 
 #endif /* __TK_ERRNO_H__ */

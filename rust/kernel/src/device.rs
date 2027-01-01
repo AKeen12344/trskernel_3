@@ -14,7 +14,7 @@ use core::mem::MaybeUninit;
 use core::ptr;
 use trs_types::{
     CNF_MAX_REGDEV, ER, E_BUSY, E_ID, E_LIMIT, E_NOEXS, E_NOSPT, E_OK, E_PAR, ID, INT, L_DEVNM,
-    QUEUE, T_DDEV, T_IDEV, T_LDEV, T_RDEV,
+    QUEUE, T_DDEV, T_IDEV, T_LDEV, T_RDEV, UB,
 };
 
 use crate::check;
@@ -209,7 +209,7 @@ unsafe fn logical_name(out: *mut u8, name: &[u8; L_DEVNM + 1], unitno: INT) {
 /// Register a device, change its registration, or with no `pk_ddev` remove it.
 #[no_mangle]
 pub unsafe extern "C" fn tk_def_dev(
-    devnm: *const u8,
+    devnm: *const UB,
     pk_ddev: *const T_DDEV,
     pk_idev: *mut T_IDEV,
 ) -> ID {
@@ -282,7 +282,7 @@ pub unsafe extern "C" fn tk_ref_idv(pk_idev: *mut T_IDEV) -> ER {
 
 /// The logical name of a device ID.
 #[no_mangle]
-pub unsafe extern "C" fn tk_get_dev(devid: ID, devnm: *mut u8) -> ID {
+pub unsafe extern "C" fn tk_get_dev(devid: ID, devnm: *mut UB) -> ID {
     check::code(split_id(devid).and_then(|(devcb, unitno)| {
         locked(|| {
             if !exists(devcb, unitno) {
@@ -304,7 +304,7 @@ unsafe fn describe(devcb: *mut DevCB, unitno: INT, packet: *mut T_RDEV) {
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn tk_ref_dev(devnm: *const u8, pk_rdev: *mut T_RDEV) -> ID {
+pub unsafe extern "C" fn tk_ref_dev(devnm: *const UB, pk_rdev: *mut T_RDEV) -> ID {
     let name = physical_name(devnm);
     check::code(locked(|| {
         let (name, unitno) = name.ok_or(E_NOEXS)?;

@@ -17,7 +17,7 @@ use trs_types::{
     E_QOVR, E_SYS, FP, ID, INT, QUEUE, SZ, TA_FIRST, TA_TFIFO, TDA_OPENREQ, TDC_READ, TDC_WRITE,
     TDK_DISK, TDV_RESUME, TDV_SUSPEND, TD_CHECK, TD_DEVTYPE, TD_DISSUS, TD_EJECT, TD_ENASUS,
     TD_EXCL, TD_FORCE, TD_READ, TD_REXCL, TD_SUSPEND, TD_UPDATE, TD_WEXCL, TD_WRITE, TMO, TMO_FEVR,
-    T_CSEM, T_DDEV, T_DEVREQ, UINT, W,
+    T_CSEM, T_DDEV, T_DEVREQ, UB, UINT, W,
 };
 
 use crate::check;
@@ -263,7 +263,7 @@ unsafe fn check_open_mode(devcb: *mut DevCB, unitno: INT, omode: UINT) -> Result
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn tk_opn_dev(devnm: *const u8, omode: UINT) -> ID {
+pub unsafe extern "C" fn tk_opn_dev(devnm: *const UB, omode: UINT) -> ID {
     check::code(open(devnm, omode))
 }
 
