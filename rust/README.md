@@ -31,6 +31,14 @@ generates a table of every size, alignment, offset and value in C and in Rust,
 and the test "C and Rust agree" compares them in the running kernel. It also
 fails the build if a public header gains a type or constant that Rust lacks.
 
+## Keeping `unsafe` contained
+
+`kernel/src/safe.rs` holds the raw pointer work that system calls share:
+critical sections, finding a control block by ID, and waiting. A module built
+on it is safe Rust apart from its C interface, and denies
+`unsafe_op_in_unsafe_fn` so that each unsafe operation is marked. Semaphores
+are the first; the other modules still follow the C.
+
 ## How it links
 
 A C build links exactly one Rust static library: the `bsp-*` crate of its
