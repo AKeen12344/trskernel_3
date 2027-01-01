@@ -156,6 +156,27 @@ static void deleting_restores( void )
 	tk_del_mtx(m2);
 }
 
+/* The holder follows a waiter whose priority changes while it waits */
+static void waiter_priority_change( void )
+{
+	ID	a;
+
+	create_pair();
+	EQ(tk_loc_mtx(m1, TMO_FEVR), E_OK);
+	a = spawn(want_m1, LOW_PRI, 0);
+	tk_dly_tsk(TICK_MS);			/* let it start waiting */
+	EQ(MY_PRI, TEST_PRI);
+	EQ(tk_chg_pri(a, HIGH_PRI), E_OK);
+	EQ(MY_PRI, HIGH_PRI);
+	EQ(tk_chg_pri(a, LOW_PRI), E_OK);
+	EQ(MY_PRI, TEST_PRI);
+	EQ(tk_unl_mtx(m1), E_OK);
+	tk_dly_tsk(TICK_MS);
+	reap(a);
+	tk_del_mtx(m1);
+	tk_del_mtx(m2);
+}
+
 const TEST mutex_tests[] = {
 	{ "inheritance chain", chain },
 	{ "inherited priority drops on timeout", drop_on_timeout },
@@ -165,5 +186,6 @@ const TEST mutex_tests[] = {
 	{ "base priority change while inheriting", base_priority_change },
 	{ "ceiling violations", ceiling_violations },
 	{ "deleting a mutex restores priority", deleting_restores },
+	{ "inheritance follows a waiter's priority", waiter_priority_change },
 	{ NULL, NULL }
 };

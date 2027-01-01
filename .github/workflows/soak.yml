@@ -1,0 +1,33 @@
+name: Soak
+
+# The randomized tests, for much longer than on a pull request. A failure names
+# the seed: "make -C tests soak SEED=<it> SEEDS=1" repeats that run.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: First seed (blank for a new one)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  soak:
+    name: Randomized tests (Armv7-M, QEMU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - name: Install the Arm compiler and emulator
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi qemu-system-arm
+      - name: Run the randomized tests
+        env:
+          SEED: ${{ inputs.seed }}
+        run: |
+          seed="${SEED:-$((GITHUB_RUN_NUMBER * 10000000))}"
+          echo "first seed: $seed"
+          make -C tests soak SEED="$seed" SEEDS=600

@@ -80,6 +80,9 @@ static void finish_in_handler( void )
 /* Overrides the weak usermain() of the kernel */
 EXPORT INT usermain( void )
 {
+#ifdef SOAK
+	const TEST	*suites[] = { stress_tests };
+#else
 	const TEST	*suites[] = { task_tests, sync_tests, memory_tests, time_tests, system_tests,
 		blocking_tests, queue_tests, mutex_tests, error_tests, device_tests,
 		lib_tests, abi_tests, fpu_tests, rendezvous_tests, debug_tests,
@@ -87,7 +90,8 @@ EXPORT INT usermain( void )
 		tasks2_tests, white_tests,
 		rdv2_tests, devio_tests,
 		name_tests, power_tests,
-		syslib_tests, monitor_tests, msdrvif_tests };
+		syslib_tests, monitor_tests, msdrvif_tests, interrupt_tests, stress_tests };
+#endif
 	const TEST	*t;
 	int		i, total = 0, failed = 0;
 

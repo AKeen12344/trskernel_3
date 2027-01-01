@@ -12,6 +12,11 @@ CC      := arm-none-eabi-gcc
 QEMU    := qemu-system-arm
 TIMEOUT := 60
 
+# For "make soak": the first seed, how many seeds, and how long each runs
+SEED    ?= 1
+SEEDS   ?= 40
+ROUNDS  ?= 300
+
 CARGO   := cargo
 
 ifeq ($(VARIANT),fpu)
@@ -31,6 +36,11 @@ ASFLAGS := $(filter-out -mfloat-abi=% -mfpu=%,$(COMMON)) -mfpu=fpv4-sp-d16 \
 # The base run ends on a fatal error on purpose; the others shut down normally
 ifeq ($(VARIANT),base)
 CFLAGS  += -DFINISH_FATAL=1
+endif
+
+# The soak variant runs only the randomized tests, for much longer
+ifeq ($(VARIANT),soak)
+CFLAGS  += -DSOAK -DSTRESS_SEED=$(SEED) -DSTRESS_SEEDS=$(SEEDS) -DSTRESS_ROUNDS=$(ROUNDS)
 endif
 
 # The rdv variant builds with a modified copy of config/config.h
@@ -107,17 +117,26 @@ run: $(ELF)
 		-semihosting-config enable=on,target=native -icount shift=5,sleep=off \
 		$(QEMUFLAGS) -kernel $(ELF) </dev/null
 
-# Run every variant with execution logging, then report coverage of the Rust code
+# Run every variant with execution logging, then report line and branch coverage
+# of the Rust code. Fails if it got worse than coverage_baseline.txt.
 VARIANTS := base fpu rdv
-coverage:
-	for v in $(VARIANTS); do \
-		$(MAKE) run VARIANT=$$v QEMUFLAGS="-d in_asm -D build/$$v/in_asm.log" || exit 1; \
-	done
+elfs:
+	for v in $(VARIANTS); do $(MAKE) all VARIANT=$$v || exit 1; done
+
+coverage: elfs
 	python3 coverage.py $(VARIANTS)
+
+coverage-baseline: elfs
+	python3 coverage.py --update $(VARIANTS)
+
+# Rebuilt each time, as the settings are compiled in
+soak:
+	rm -rf build/soak
+	$(MAKE) run VARIANT=soak TIMEOUT=3000
 
 clean:
 	rm -rf build
 
 -include $(OBJS:.o=.d)
 
-.PHONY: all test run coverage clean
+.PHONY: all test run elfs coverage coverage-baseline soak clean

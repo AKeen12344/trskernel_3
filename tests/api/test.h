@@ -49,6 +49,7 @@ extern const TEST tasks2_tests[], white_tests[];
 extern const TEST devio_tests[], rdv2_tests[], lib_tests[], abi_tests[];
 extern const TEST name_tests[], power_tests[], syslib_tests[];
 extern const TEST monitor_tests[], msdrvif_tests[];
+extern const TEST interrupt_tests[], stress_tests[];
 
 /* Console hooks (common/glue.c) */
 extern UB *tm_capture;

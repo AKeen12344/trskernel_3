@@ -13,6 +13,9 @@
 #define ARCH_IRQ_2	23
 #define ARCH_IRQ_3	24
 
+/* DI() turns all interrupts off */
+#define ARCH_LEVEL0_IGNORES_DI	0
+
 /* INTPRI_CPU_INTR_FROM_CPU_0_REG and the three that follow it */
 #define ARCH_FROM_CPU(n)	(*(volatile unsigned int*)(0x600C5090 + 4 * ((n) - 22)))
 
