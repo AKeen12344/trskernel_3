@@ -288,7 +288,9 @@ pub unsafe extern "C" fn EnableInt(intno: u32, level: i32) {
     // With every line in use the request is dropped
     if let Some(line) = line_of(source).or_else(free) {
         (*addr_of_mut!(LINE_SOURCE))[line as usize] = source as u8 + 1;
-        route(source, line, priority_of_level(level));
+        // Nothing is above the kernel here, so level 0 is level 1. At the top
+        // priority the handler could not keep its own interrupt out
+        route(source, line, priority_of_level(level.max(1)));
     }
     if enabled {
         enable_interrupts();
