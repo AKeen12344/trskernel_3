@@ -36,6 +36,15 @@ pub type RELTIM = UW;
 pub const TRUE: BOOL = 1;
 pub const FALSE: BOOL = 0;
 
+/// No special attributes indicated
+pub const TA_NULL: ATR = 0;
+
+/// Polling
+pub const TMO_POL: TMO = 0;
+
+/// Permanent wait
+pub const TMO_FEVR: TMO = -1;
+
 /// System time.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

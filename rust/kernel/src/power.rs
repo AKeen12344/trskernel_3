@@ -21,12 +21,12 @@ const LOWPOW_LIMIT: trs_types::UINT = 0x7fff;
 /// Suspend the system, or disable and enable the low-power mode used when idle.
 #[cfg(use_lowpower)]
 #[no_mangle]
-pub unsafe extern "C" fn tk_set_pow(pwmode: trs_types::UINT) -> trs_types::ER {
-    crate::check::code(set_power(pwmode))
+pub unsafe extern "C" fn tk_set_pow(powmode: trs_types::UINT) -> trs_types::ER {
+    crate::check::code(set_power(powmode))
 }
 
 #[cfg(use_lowpower)]
-unsafe fn set_power(pwmode: trs_types::UINT) -> Result<trs_types::ER, trs_types::ER> {
+unsafe fn set_power(powmode: trs_types::UINT) -> Result<trs_types::ER, trs_types::ER> {
     use trs_types::{E_OBJ, E_OK, E_PAR, E_QOVR, TPW_DISLOWPOW, TPW_DOSUSPEND, TPW_ENALOWPOW};
 
     extern "C" {
@@ -37,7 +37,7 @@ unsafe fn set_power(pwmode: trs_types::UINT) -> Result<trs_types::ER, trs_types:
     crate::check::in_task()?;
     crate::cpu::critical_section(|| {
         let count = knl_lowpow_discnt.get();
-        match pwmode {
+        match powmode {
             TPW_DOSUSPEND => off_pow(),
             TPW_DISLOWPOW if *count >= LOWPOW_LIMIT => return Err(E_QOVR),
             TPW_DISLOWPOW => *count += 1,
