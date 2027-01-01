@@ -1,7 +1,7 @@
 //! CPU layer of the kernel for 32-bit RISC-V, in machine mode.
 //!
-//! The kernel is still C. These are the functions its CPU-dependent headers
-//! declare. What differs between chips is behind the [`Chip`] trait; a board
+//! These are the functions that the kernel's CPU-dependent headers declare,
+//! under their C names. What differs between chips is behind the [`Chip`] trait; a board
 //! crate implements it and calls [`port!`] once.
 
 #![no_std]

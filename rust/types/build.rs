@@ -1,7 +1,7 @@
 //! Turn `config/config.h`, `config/config_func.h`, `config/config_tm.h` and
 //! `config/config_device.h` into Rust.
 //!
-//! While the kernel is partly C, those headers are the one place the options
+//! C code includes those headers too, so they are the one place the options
 //! are set. Every switch that is on becomes a `cfg` flag, named in lower case.
 //! This reads only the simple forms those headers use, and stops at any other.
 //!
