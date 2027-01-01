@@ -7,6 +7,9 @@
 #define ARCH_IRQ_2	6
 #define ARCH_IRQ_3	7
 
+/* DI() masks with BASEPRI, which leaves level 0 alone */
+#define ARCH_LEVEL0_IGNORES_DI	1
+
 /* Raise one of them from software; it is taken before this returns */
 static inline void arch_irq_trigger( unsigned int n )
 {
