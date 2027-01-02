@@ -108,6 +108,106 @@ def constants(source):
     return found
 
 
+def defines(source):
+    """Each constant of one Rust file as its own #define line, by name.
+
+    A name that appears again, under another #[cfg], gets `_ELSE` after it so
+    that a template can put each in its own branch."""
+    names, comments, spellings, lines = [], {}, {}, []
+    comment = []
+    for line in (ROOT / source).read_text().splitlines():
+        const = re.fullmatch(r'pub const (\w+)(: \w+ = (.*);)', line)
+        if line.startswith('///'):
+            comment.append(line[3:].strip())
+        if not const:
+            if not line.startswith(('///', '#[', 'use ')):
+                comment = []
+            continue
+        name, rest, value = const.groups()
+        key = name + '_ELSE' if name in names else name
+        names.append(key)
+        comments[key], comment = ' '.join(comment), []
+        spellings[key] = {int(h, 16): h for h in re.findall(r'\b0x[0-9A-Fa-f]+', value)}
+        lines.append(f'pub const {key}{rest}')
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp) / 'constants.rs'
+        path.write_text('\n'.join(lines) + '\n')
+        text = cbindgen(path)
+    found = {}
+    for key, value in re.findall(r'^#define (\w+) (.*)$', text, re.M):
+        name = re.sub(r'_ELSE$', '', key)
+        value = re.sub(r'\b\d+\b', lambda m: spellings[key].get(int(m[0]), m[0]), value)
+        value = {'true': 'TRUE', 'false': 'FALSE'}.get(value, value)
+        if not (value.startswith('(') and value.endswith(')')):
+            value = f'({value})'
+        line = f'#define {name}{chr(9) * (2 if len(name) < 8 else 1)}{value}'
+        if name.startswith('USE_FUNC_'):
+            line = f'#define {name}' if value == '(TRUE)' else f'/* #define {name} */'
+        if comments[key]:
+            line += f'\t/* {comments[key]} */'
+        found[key] = line
+    if set(found) != set(names):
+        sys.exit(f'gen_headers.py: cbindgen left out {set(names) - set(found)} of {source}')
+    return found
+
+
+def declared_in_macros(source, names):
+    """Prototypes of functions that a Rust file defines, also inside a macro,
+    where cbindgen does not look. The signatures are read from the source."""
+    text = (ROOT / source).read_text()
+    stubs = []
+    for name in names:
+        found = re.search(r'extern "C" fn %s\((.*?)\)( -> \w+)?\s*\{' % name, text)
+        if not found:
+            sys.exit(f'gen_headers.py: no function {name} in {source}')
+        stubs.append(f'#[no_mangle]\npub extern "C" fn {name}({found[1]})'
+                     f'{found[2] or ""} {{}}\n')
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp) / 'stubs.rs'
+        path.write_text(''.join(stubs))
+        calls = prototypes(path)
+    return {name: text.replace('uint32_t', 'UW') for name, text in calls.items()}
+
+
+def syslib_cpu(cpu, calls=()):
+    """The parts of one processor's syslib.h."""
+    parts = defines(f'rust/types/src/target/{cpu}/syslib.rs')
+    found = {}
+    for source, names in calls:
+        found.update(declared_in_macros(source, names))
+    parts['PROTOTYPES'] = '\n'.join(found.values())
+    return parts
+
+
+def msdrvif():
+    """The parts of msdrvif.h."""
+    text = (DRIVERS.parent / 'msdrvif.rs').read_text()
+    aliases = dict(re.findall(r'^pub type (\w+Fn) = (.*);$', text, re.M))
+    items = re.findall(r'^#\[repr\(C\)\]\n(?:#\[derive.*\]\n)?pub struct \w+ \{\n.*?^\}\n',
+                       text, re.M | re.S)
+    source = ''.join(items)
+    for alias, type_ in aliases.items():
+        source = source.replace(f'Option<{alias}>', f'Option<{type_}>')
+    # cbindgen cannot size an array by a sum, and leaves the whole type opaque
+    source = source.replace('L_DEVNM + 1', 'L_DEVNM_AND_NUL')
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp) / 'msdrvif.rs'
+        path.write_text(source)
+        made = cbindgen(path, ('T_DMSDI', 'T_MSDI'), 'documentation = false')
+    parts = {}
+    for body, name in re.findall(r'^typedef struct \w+ \{\n(.*?)^\} (\w+);', made, re.M | re.S):
+        body = re.sub(r'\bstruct (?=T_)', '', body)
+        body = body.replace('L_DEVNM_AND_NUL', 'L_DEVNM+1')
+        parts[name] = re.sub(r'^  ', '\t', body, flags=re.M).rstrip()
+    if set(parts) != {'T_DMSDI', 'T_MSDI'}:
+        sys.exit('gen_headers.py: cbindgen left out a type of msdrvif.rs')
+    calls = prototypes(DRIVERS)
+    declared = declare(calls, ('msdi_def_dev', 'msdi_del_dev'))
+    # The types are typedefs without tags
+    parts['PROTOTYPES'] = declared.replace('struct ', '')
+    return parts
+
+
 def lines_of(found, skip=lambda name: False):
     return '\n'.join(text for name, text in found if not skip(name))
 
@@ -328,6 +428,58 @@ HEADERS = {
     'device/include/dev_ser.h': ('dev_ser.h', lambda: device('ser', DEV_SER)),
     'device/ser/sysdepend/stm32l4/ser_mode_sysdep.h':
         ('ser_mode_stm32l4.h', lambda: {'CONSTANTS': lines_of(constants(SER_MODE))}),
+    'config/config.h':
+        ('config.h', lambda: defines('config/config.rs')),
+    'config/config_func.h':
+        ('config_func.h', lambda: defines('config/config_func.rs')),
+    'config/config_tm.h':
+        ('config_tm.h', lambda: defines('config/config_tm.rs')),
+    'config/config_device.h':
+        ('config_device.h', lambda: defines('config/config_device.rs')),
+    'include/sys/profile.h':
+        ('sys_profile.h', lambda: defines('rust/types/src/target/profile.rs')),
+    'include/sys/sysdepend/cpu/core/armv7m/machine.h':
+        ('machine_armv7m.h', lambda: defines('rust/types/src/target/armv7m/machine.rs')),
+    'include/sys/sysdepend/cpu/core/armv7m/sysdef.h':
+        ('sysdef_armv7m.h', lambda: defines('rust/types/src/target/armv7m/sysdef.rs')),
+    'include/sys/sysdepend/cpu/core/armv7m/profile.h':
+        ('profile_armv7m.h', lambda: defines('rust/types/src/target/armv7m/profile.rs')),
+    'include/sys/sysdepend/cpu/core/riscv/machine.h':
+        ('machine_riscv.h', lambda: defines('rust/types/src/target/riscv/machine.rs')),
+    'include/sys/sysdepend/cpu/core/riscv/sysdef.h':
+        ('sysdef_riscv.h', lambda: defines('rust/types/src/target/riscv/sysdef.rs')),
+    'include/sys/sysdepend/cpu/core/riscv/profile.h':
+        ('profile_riscv.h', lambda: defines('rust/types/src/target/riscv/profile.rs')),
+    'include/sys/sysdepend/cpu/stm32l4/sysdef.h':
+        ('sysdef_stm32l4.h', lambda: defines('rust/types/src/target/stm32l4/sysdef.rs')),
+    'include/sys/sysdepend/cpu/stm32l4/profile.h':
+        ('profile_stm32l4.h', lambda: defines('rust/types/src/target/stm32l4/profile.rs')),
+    'include/sys/sysdepend/cpu/esp32c6/sysdef.h':
+        ('sysdef_esp32c6.h', lambda: defines('rust/types/src/target/esp32c6/sysdef.rs')),
+    'include/sys/sysdepend/cpu/esp32c6/profile.h':
+        ('profile_esp32c6.h', lambda: defines('rust/types/src/target/esp32c6/profile.rs')),
+    'include/sys/sysdepend/iote_stm32l4/machine.h':
+        ('machine_iote_stm32l4.h', lambda: defines('rust/types/src/target/iote_stm32l4/machine.rs')),
+    'include/sys/sysdepend/iote_stm32l4/sysdef.h':
+        ('sysdef_iote_stm32l4.h', lambda: defines('rust/types/src/target/iote_stm32l4/sysdef.rs')),
+    'include/sys/sysdepend/iote_stm32l4/profile.h':
+        ('profile_iote_stm32l4.h', lambda: defines('rust/types/src/target/iote_stm32l4/profile.rs')),
+    'include/sys/sysdepend/iote_esp32c6/machine.h':
+        ('machine_iote_esp32c6.h', lambda: defines('rust/types/src/target/iote_esp32c6/machine.rs')),
+    'include/sys/sysdepend/iote_esp32c6/sysdef.h':
+        ('sysdef_iote_esp32c6.h', lambda: defines('rust/types/src/target/iote_esp32c6/sysdef.rs')),
+    'include/sys/sysdepend/iote_esp32c6/profile.h':
+        ('profile_iote_esp32c6.h', lambda: defines('rust/types/src/target/iote_esp32c6/profile.rs')),
+    'include/tk/sysdepend/cpu/core/armv7m/syslib.h':
+        ('syslib_armv7m.h', lambda: syslib_cpu('armv7m', (('rust/arch-armv7m/src/intmask.rs', ('set_basepri', 'get_basepri')),
+                                    ('rust/arch-armv7m/src/lib.rs', ('disint',))))),
+    'include/tk/sysdepend/cpu/core/riscv/syslib.h':
+        ('syslib_riscv.h', lambda: syslib_cpu('riscv', (('rust/arch-riscv/src/trap.rs', ('disint', 'knl_rv_getint', 'knl_rv_restore')),))),
+    'include/tk/sysdepend/cpu/stm32l4/syslib.h':
+        ('syslib_stm32l4.h', lambda: syslib_cpu('stm32l4')),
+    'include/tk/sysdepend/cpu/esp32c6/syslib.h':
+        ('syslib_esp32c6.h', lambda: syslib_cpu('esp32c6')),
+    'device/common/drvif/msdrvif.h': ('msdrvif.h', msdrvif),
 }
 
 
@@ -335,7 +487,7 @@ def generate(header):
     template, parts = HEADERS[header]
     parts = parts()
     text = (TEMPLATES / f'{template}.in').read_text()
-    return re.sub(r'@([A-Z_]+)@', lambda m: parts[m[1]], text)
+    return re.sub(r'@(\w+)@', lambda m: parts[m[1]], text)
 
 
 def main():

@@ -32,17 +32,17 @@
  *	disint.
  */
 
-IMPORT void set_basepri(UW intsts);	/* Set Base Priority register */
-IMPORT UW get_basepri(void);		/* Get Base Priority register */
-IMPORT UW disint(void);			/* Disable interrupt */
+IMPORT void set_basepri(UW value);
+IMPORT UW get_basepri(void);
+IMPORT UW disint(void);
 
 
 #define DI(intsts)		( (intsts) = disint() )
 #define EI(intsts)		( set_basepri(intsts) )
 #define isDI(intsts)		( (intsts) != 0 )
 
-#define INTLEVEL_DI		(0)
-#define INTLEVEL_EI		(255)
+#define INTLEVEL_DI	(0)
+#define INTLEVEL_EI	(255)
 
 /*
  * Interrupt priority grouping

@@ -1,0 +1,156 @@
+/*
+ *----------------------------------------------------------------------
+ *    micro T-Kernel 3.00.08
+ *
+ *    Copyright (C) 2006-2026 by Ken Sakamura.
+ *    This software is distributed under the T-License 2.2.
+ *----------------------------------------------------------------------
+ *
+ *    Released by TRON Forum(http://www.tron.org) at 2026/07.
+ *
+ *----------------------------------------------------------------------
+ */
+
+/*
+ *	config_func.h
+ *	User Configuration Definition for function
+ */
+
+#ifndef _CONFIG_FUNC_H_
+#define _CONFIG_FUNC_H_
+
+@USE_SEMAPHORE@
+@USE_MUTEX@
+@USE_EVENTFLAG@
+@USE_MAILBOX@
+@USE_MESSAGEBUFFER@
+@USE_RENDEZVOUS@
+@USE_MEMORYPOOL@
+@USE_FIX_MEMORYPOOL@
+@USE_TIMEMANAGEMENT@
+@USE_CYCLICHANDLER@
+@USE_ALARMHANDLER@
+@USE_DEVICE@
+@USE_FAST_LOCK@
+@USE_MULTI_LOCK@
+
+/* Task management */
+@USE_FUNC_TK_DEL_TSK@
+@USE_FUNC_TK_EXT_TSK@
+@USE_FUNC_TK_EXD_TSK@
+@USE_FUNC_TK_TER_TSK@
+@USE_FUNC_TK_CHG_PRI@
+@USE_FUNC_TK_REL_WAI@
+@USE_FUNC_TK_GET_REG@
+@USE_FUNC_TK_SET_REG@
+@USE_FUNC_TK_GET_CPR@
+@USE_FUNC_TK_SET_CPR@
+@USE_FUNC_TK_REF_TSK@
+@USE_FUNC_TK_SUS_TSK@
+@USE_FUNC_TK_RSM_TSK@
+@USE_FUNC_TK_FRSM_TSK@
+@USE_FUNC_TK_SLP_TSK@
+@USE_FUNC_TK_WUP_TSK@
+@USE_FUNC_TK_CAN_WUP@
+@USE_FUNC_TK_DLY_TSK@
+@USE_FUNC_TD_LST_TSK@
+@USE_FUNC_TD_REF_TSK@
+@USE_FUNC_TD_INF_TSK@
+@USE_FUNC_TD_GET_REG@
+@USE_FUNC_TD_SET_REG@
+
+/* Semaphore management API */
+@USE_FUNC_TK_DEL_SEM@
+@USE_FUNC_TK_REF_SEM@
+@USE_FUNC_TD_LST_SEM@
+@USE_FUNC_TD_REF_SEM@
+@USE_FUNC_TD_SEM_QUE@
+
+/* Mutex management API */
+@USE_FUNC_TK_DEL_MTX@
+@USE_FUNC_TK_REF_MTX@
+@USE_FUNC_TD_LST_MTX@
+@USE_FUNC_TD_REF_MTX@
+@USE_FUNC_TD_MTX_QUE@
+
+/* Event flag management API */
+@USE_FUNC_TK_DEL_FLG@
+@USE_FUNC_TK_REF_FLG@
+@USE_FUNC_TD_LST_FLG@
+@USE_FUNC_TD_REF_FLG@
+@USE_FUNC_TD_FLG_QUE@
+
+/* Mailbox management API */
+@USE_FUNC_TK_DEL_MBX@
+@USE_FUNC_TK_REF_MBX@
+@USE_FUNC_TD_LST_MBX@
+@USE_FUNC_TD_REF_MBX@
+@USE_FUNC_TD_MBX_QUE@
+
+/* Messagebuffer management API */
+@USE_FUNC_TK_DEL_MBF@
+@USE_FUNC_TK_REF_MBF@
+@USE_FUNC_TD_LST_MBF@
+@USE_FUNC_TD_REF_MBF@
+@USE_FUNC_TD_SMBF_QUE@
+@USE_FUNC_TD_RMBF_QUE@
+
+/* Rendezvous management API (Legacy API) */
+@USE_FUNC_TK_DEL_POR@
+@USE_FUNC_TK_FWD_POR@
+@USE_FUNC_TK_REF_POR@
+@USE_FUNC_TD_LST_POR@
+@USE_FUNC_TD_REF_POR@
+@USE_FUNC_TD_CAL_QUE@
+@USE_FUNC_TD_ACP_QUE@
+
+/* Memory pool management API */
+@USE_FUNC_TK_DEL_MPL@
+@USE_FUNC_TK_REF_MPL@
+@USE_FUNC_TD_LST_MPL@
+@USE_FUNC_TD_REF_MPL@
+@USE_FUNC_TD_MPL_QUE@
+
+/* Fix-Memory Pool management API */
+@USE_FUNC_TK_DEL_MPF@
+@USE_FUNC_TK_REF_MPF@
+@USE_FUNC_TD_LST_MPF@
+@USE_FUNC_TD_REF_MPF@
+@USE_FUNC_TD_MPF_QUE@
+
+/* Time management API */
+@USE_FUNC_TK_SET_UTC@
+@USE_FUNC_TK_GET_UTC@
+@USE_FUNC_TK_SET_TIM@
+@USE_FUNC_TK_GET_TIM@
+@USE_FUNC_TK_GET_OTM@
+@USE_FUNC_TD_GET_UTC@
+@USE_FUNC_TD_GET_TIM@
+@USE_FUNC_TD_GET_OTM@
+
+/* Cyclic handler management API */
+@USE_FUNC_TK_DEL_CYC@
+@USE_FUNC_TK_STA_CYC@
+@USE_FUNC_TK_STP_CYC@
+@USE_FUNC_TK_REF_CYC@
+@USE_FUNC_TD_LST_CYC@
+@USE_FUNC_TD_REF_CYC@
+
+/* Alarm handler management API */
+@USE_FUNC_TK_DEL_ALM@
+@USE_FUNC_TK_STP_ALM@
+@USE_FUNC_TK_REF_ALM@
+@USE_FUNC_TD_LST_ALM@
+@USE_FUNC_TD_REF_ALM@
+
+/* System status management API */
+@USE_FUNC_TK_ROT_RDQ@
+@USE_FUNC_TK_GET_TID@
+@USE_FUNC_TK_DIS_DSP@
+@USE_FUNC_TK_ENA_DSP@
+@USE_FUNC_TK_REF_SYS@
+@USE_FUNC_TK_REF_VER@
+@USE_FUNC_TD_REF_SYS@
+@USE_FUNC_TD_RDY_QUE@
+
+#endif /* _CONFIG_FUNC_H_ */

@@ -25,21 +25,17 @@ use crate::task::{
 
 #[cfg(target_arch = "arm")]
 mod sizes {
-    /// The smallest stack a task may have (`include/sys/.../sysdef.h`).
-    pub const MIN_SYS_STACK_SIZE: i32 = 128;
-    /// Added to the stack size a task asks for.
     #[cfg(use_imalloc)]
-    pub const DEFAULT_SYS_STKSZ: i32 = 128;
+    pub use trs_types::target::armv7m::sysdef::DEFAULT_SYS_STKSZ;
+    pub use trs_types::target::armv7m::sysdef::MIN_SYS_STACK_SIZE;
     /// What the first stack frame of a task takes: 17 words.
     pub const DORMANT_STACK_SIZE: usize = 17 * 4;
 }
 #[cfg(target_arch = "riscv32")]
 mod sizes {
-    /// The smallest stack a task may have (`include/sys/.../sysdef.h`).
-    pub const MIN_SYS_STACK_SIZE: i32 = 512;
-    /// Added to the stack size a task asks for.
     #[cfg(use_imalloc)]
-    pub const DEFAULT_SYS_STKSZ: i32 = 512;
+    pub use trs_types::target::riscv::sysdef::DEFAULT_SYS_STKSZ;
+    pub use trs_types::target::riscv::sysdef::MIN_SYS_STACK_SIZE;
     /// What the first stack frame of a task takes: 32 words.
     pub const DORMANT_STACK_SIZE: usize = 32 * 4;
 }

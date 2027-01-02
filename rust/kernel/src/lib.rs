@@ -5,6 +5,8 @@
 #[cfg(use_alarmhandler)]
 pub mod alarm;
 pub mod check;
+#[cfg(any(target_arch = "arm", target_arch = "riscv32"))]
+mod config_check;
 pub mod cpu;
 pub mod cpuctl;
 #[cfg(use_cyclichandler)]

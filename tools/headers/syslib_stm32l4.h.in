@@ -1,0 +1,78 @@
+/*
+ *----------------------------------------------------------------------
+ *    micro T-Kernel 3.00.03
+ *
+ *    Copyright (C) 2006-2021 by Ken Sakamura.
+ *    This software is distributed under the T-License 2.2.
+ *----------------------------------------------------------------------
+ *
+ *    Released by TRON Forum(http://www.tron.org) at 2021/03/31.
+ *
+ *----------------------------------------------------------------------
+ */
+
+/*
+ *	syslib.h
+ *
+ *	micro T-Kernel System Library  (STM32L4 depended)
+ */
+
+#ifndef __TK_SYSLIB_CPU_DEPEND_H__
+#define __TK_SYSLIB_CPU_DEPEND_H__
+
+#include "../core/armv7m/syslib.h"
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Interrupt Control
+ */
+
+/*
+ * Interrupt number
+ */
+@MIN_NVIC_INTNO@
+@MAX_NVIC_INTNO@
+@MIN_EXTI_INTNO@
+@MAX_EXTI_INTNO@
+
+/*
+ * Interrupt mode ( Use SetIntMode )
+ */
+@IM_EDGE@
+@IM_HI@
+@IM_LOW@
+@IM_BOTH@
+
+
+/* ------------------------------------------------------------------------ */
+/*
+ * I/O port access
+ *	for memory mapped I/O
+ */
+Inline void out_w( UW port, UW data )
+{
+	*(_UW*)port = data;
+}
+Inline void out_h( UW port, UH data )
+{
+	*(_UH*)port = data;
+}
+Inline void out_b( UW port, UB data )
+{
+	*(_UB*)port = data;
+}
+
+Inline UW in_w( UW port )
+{
+	return *(_UW*)port;
+}
+Inline UH in_h( UW port )
+{
+	return *(_UH*)port;
+}
+Inline UB in_b( UW port )
+{
+	return *(_UB*)port;
+}
+
+#endif /* __TK_SYSLIB_DEPEND_H__ */

@@ -1,0 +1,14 @@
+/*
+ *	sysdef.h
+ *
+ *	System dependencies (RISC-V core depended)
+ */
+
+#ifndef __SYS_SYSDEF_DEPEND_CORE_H__
+#define __SYS_SYSDEF_DEPEND_CORE_H__
+
+/* A task stack also holds a 128-byte register frame and interrupt handlers */
+@MIN_SYS_STACK_SIZE@
+@DEFAULT_SYS_STKSZ@
+
+#endif /* __SYS_SYSDEF_DEPEND_CORE_H__ */

@@ -24,27 +24,27 @@
 /*
  * Program status register (PSR)
  */
-#define PSR_N		0x80000000	/* Condition flag Negative */
-#define PSR_Z		0x40000000	/* Zero */
-#define PSR_C		0x20000000	/* Carry */
-#define PSR_V		0x10000000	/* Overflow */
-#define PSR_Q		0x08000000	/* Saturation */
+#define PSR_N		(0x80000000)	/* Condition flag Negative */
+#define PSR_Z		(0x40000000)	/* Zero */
+#define PSR_C		(0x20000000)	/* Carry */
+#define PSR_V		(0x10000000)	/* Overflow */
+#define PSR_Q		(0x08000000)	/* Saturation */
 
-#define PSR_INT_MSK	0x000000FF	/* Interrupt status mask */
+#define PSR_INT_MSK	(0x000000FF)	/* Interrupt status mask */
 
 // Exception model.
 #define EXP_M(n)	(n)			/* Exception model */
-#define EXP_USR		EXP_M(0)	/* User mode, No Exception */
-#define EXP_RST		EXP_M(1)	/* Reset */
-#define EXP_NMI		EXP_M(2)	/* Non Maskable Interrupt */
-#define EXP_HDF		EXP_M(3)	/* Hardware fault */
-#define EXP_MEM		EXP_M(4)	/* Memory fault */
-#define EXP_BUS		EXP_M(5)	/* Bus fault */
-#define EXP_USF		EXP_M(6)	/* Usage fault */
-#define EXP_SVC		EXP_M(11)	/* SVC call */
-#define EXP_DBG		EXP_M(12)	/* Debug monitor */
-#define EXP_PSV		EXP_M(14)	/* Software asynchronous System call */
-#define EXP_STK		EXP_M(15)	/* System tick */
+#define EXP_USR		(0)	/* User mode, No Exception */
+#define EXP_RST		(1)	/* Reset */
+#define EXP_NMI		(2)	/* Non Maskable Interrupt */
+#define EXP_HDF		(3)	/* Hardware fault */
+#define EXP_MEM		(4)	/* Memory fault */
+#define EXP_BUS		(5)	/* Bus fault */
+#define EXP_USF		(6)	/* Usage fault */
+#define EXP_SVC		(11)	/* SVC call */
+#define EXP_DBG		(12)	/* Debug monitor */
+#define EXP_PSV		(14)	/* Software asynchronous System call */
+#define EXP_STK		(15)	/* System tick */
 #define EXP_EXT(n)	(EXP_M(16) + n)	/* External interrupt */
 
 /* ------------------------------------------------------------------------ */
@@ -52,37 +52,37 @@
 /*
  * NVIC register - System control block
  */
-#define SCB_ICSR	0xE000ED04
-#define SCB_VTOR	0xE000ED08
-#define SCB_AIRCR	0xE000ED0C
+#define SCB_ICSR	(0xE000ED04)
+#define SCB_VTOR	(0xE000ED08)
+#define SCB_AIRCR	(0xE000ED0C)
 
-#define SCB_SCR		0xE000ED10
-#define SCB_CCR		0xE000ED14
-#define SCB_SHPR1	0xE000ED18
-#define SCB_SHPR2	0xE000ED1C
-#define SCB_SHPR3	0xE000ED20
-#define SCB_SHCSR	0xE000ED24
-#define SCB_CFSR	0xE000ED28
-#define SCB_HFSR	0xE000ED2C
+#define SCB_SCR		(0xE000ED10)
+#define SCB_CCR		(0xE000ED14)
+#define SCB_SHPR1	(0xE000ED18)
+#define SCB_SHPR2	(0xE000ED1C)
+#define SCB_SHPR3	(0xE000ED20)
+#define SCB_SHCSR	(0xE000ED24)
+#define SCB_CFSR	(0xE000ED28)
+#define SCB_HFSR	(0xE000ED2C)
 
-#define SCB_MMFAR	0xE000ED34
-#define SCB_BFAR	0xE000ED38
+#define SCB_MMFAR	(0xE000ED34)
+#define SCB_BFAR	(0xE000ED38)
 
-#define SCB_STIR	0xE000EF00
+#define SCB_STIR	(0xE000EF00)
 
-#define ICSR_PENDSVSET	0x10000000	/* Trigger PendSV exception. */
-#define ICSR_PENDSVCLR	0x08000000	/* Remove the pending state from the PendSV exception. */
-#define ICSR_PENDSTCLR	0x02000000	/* SysCTick Clean pending */
+#define ICSR_PENDSVSET	(0x10000000)	/* Trigger PendSV exception. */
+#define ICSR_PENDSVCLR	(0x08000000)	/* Remove the pending state from the PendSV exception. */
+#define ICSR_PENDSTCLR	(0x02000000)	/* SysCTick Clean pending */
 
-#define AIRCR_VECTKEY	0x05FA0000	/* AIRCR bit.31~16  VECTKEY */
-#define AIRCR_PRIGROUP7	0x00000700	/* AIRCR bit.10~8   PRIGROUP */
-#define	AIRCR_PRIGROUP6	0x00000600
-#define	AIRCR_PRIGROUP5	0x00000500
-#define	AIRCR_PRIGROUP4	0x00000400
-#define	AIRCR_PRIGROUP3	0x00000300
-#define	AIRCR_PRIGROUP2	0x00000200
-#define	AIRCR_PRIGROUP1	0x00000100
-#define	AIRCR_PRIGROUP0	0x00000000
+#define AIRCR_VECTKEY	(0x05FA0000)	/* AIRCR bit.31~16  VECTKEY */
+#define AIRCR_PRIGROUP7	(0x00000700)	/* AIRCR bit.10~8   PRIGROUP */
+#define AIRCR_PRIGROUP6	(0x00000600)
+#define AIRCR_PRIGROUP5	(0x00000500)
+#define AIRCR_PRIGROUP4	(0x00000400)
+#define AIRCR_PRIGROUP3	(0x00000300)
+#define AIRCR_PRIGROUP2	(0x00000200)
+#define AIRCR_PRIGROUP1	(0x00000100)
+#define AIRCR_PRIGROUP0	(0x00000000)
 
 /*
  * The number of the implemented bit width for priority value fields.
@@ -103,32 +103,32 @@
 /*
  * System Timer
  */
-#define SYST_CSR	0xE000E010	/* SysTick Control and Status */
-#define SYST_RVR	0xE000E014	/* SysTick Reload value */
-#define SYST_CVR	0xE000E018	/* SysTick Current value */
+#define SYST_CSR	(0xE000E010)	/* SysTick Control and Status */
+#define SYST_RVR	(0xE000E014)	/* SysTick Reload value */
+#define SYST_CVR	(0xE000E018)	/* SysTick Current value */
 
 /*
  * NVIC (Nested Vectored Interrupt Controller)
  */
-#define NVIC_ICTR	0xE000E004
+#define NVIC_ICTR	(0xE000E004)
 
-#define NVIC_ISER_BASE	0xE000E100
+#define NVIC_ISER_BASE	(0xE000E100)
 #define NVIC_ISER(x)	(NVIC_ISER_BASE + (((x) / 32) << 2))
 
-#define NVIC_ICER_BASE	0xE000E180
+#define NVIC_ICER_BASE	(0xE000E180)
 #define NVIC_ICER(x)	(NVIC_ICER_BASE + (((x) / 32) << 2))
 
-#define NVIC_ISPR_BASE	0xE000E200
+#define NVIC_ISPR_BASE	(0xE000E200)
 #define NVIC_ISPR(x)	(NVIC_ISPR_BASE + (((x) / 32) << 2))
 
-#define NVIC_ICPR_BASE	0xE000E280
+#define NVIC_ICPR_BASE	(0xE000E280)
 #define NVIC_ICPR(x)	(NVIC_ICPR_BASE + (((x) / 32) << 2))
 
-#define NVIC_IABR_BASE	0xE000E300
+#define NVIC_IABR_BASE	(0xE000E300)
 #define NVIC_IABR(x)	(NVIC_IABR_BASE + (((x) / 32) << 2))
 
 /* Interrupt Priority Registers (IPR) are byte-accessible. */
-#define NVIC_IPR_BASE	0xE000E400
+#define NVIC_IPR_BASE	(0xE000E400)
 #define NVIC_IPR(x)	(NVIC_IPR_BASE + (x))
 
 
@@ -136,14 +136,14 @@
 /*
  * FPU (Floating point unit) register  - System control block
  */
-#define	FPU_CPACR	0xE000ED88
-#define FPU_FPCCR	0xE000EF34
-#define	FPU_FPCAR	0xE000EF38
-#define FPU_FPDSCR	0xE000EF3C
+#define FPU_CPACR	(0xE000ED88)
+#define FPU_FPCCR	(0xE000EF34)
+#define FPU_FPCAR	(0xE000EF38)
+#define FPU_FPDSCR	(0xE000EF3C)
 
-#define	FPU_CPACR_FPUENABLE	0x00F00000	/* Enable FPU (CP10,CP11) */
-#define FPU_FPCCR_ASPEN		0x80000000	/* FPCCR.ASPEN */
-#define FPU_FPCCR_LSPEN		0x40000000	/* FPCCR.LSPEN */
+#define FPU_CPACR_FPUENABLE	(0x00F00000)	/* Enable FPU (CP10,CP11) */
+#define FPU_FPCCR_ASPEN	(0x80000000)	/* FPCCR.ASPEN */
+#define FPU_FPCCR_LSPEN	(0x40000000)	/* FPCCR.LSPEN */
 
 #endif  /* CPU_CORE_ACM4F */
 
@@ -154,13 +154,13 @@
  *	per task by 'tk_cre_tsk().'
  *  this size must be larger than the size of SStackFrame
  */
-#define MIN_SYS_STACK_SIZE	128
+#define MIN_SYS_STACK_SIZE	(128)
 
 /*
  * Default task system stack 
  */
 
-#define DEFAULT_SYS_STKSZ	MIN_SYS_STACK_SIZE
+#define DEFAULT_SYS_STKSZ	(MIN_SYS_STACK_SIZE)
 
 /* ------------------------------------------------------------------------ */
 

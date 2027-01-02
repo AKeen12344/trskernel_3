@@ -32,17 +32,17 @@
 /*
  * Device Support
  */
-#define TK_SUPPORT_IOPORT	TRUE		/* Support of I/O port access */
+#define TK_SUPPORT_IOPORT	(TRUE)	/* Support of I/O port access */
 
 /*
  * Physical timer
  */
 #if USE_PTMR
-#define TK_SUPPORT_PTIMER	TRUE		/* Support of physical timer */
-#define TK_MAX_PTIMER		4		/* Maximum number of physical timers. */
+#define TK_SUPPORT_PTIMER	(TRUE)	/* Support of physical timer */
+#define TK_MAX_PTIMER	(4)	/* Maximum number of physical timers. */
 #else
-#define TK_SUPPORT_PTIMER	FALSE		/* Support of physical timer */
-#define TK_MAX_PTIMER		0		/* Maximum number of physical timers. */
+#define TK_SUPPORT_PTIMER	(FALSE)	/* Support of physical timer */
+#define TK_MAX_PTIMER	(0)	/* Maximum number of physical timers. */
 #endif
 
 

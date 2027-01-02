@@ -1,0 +1,15 @@
+/*
+ *	machine.h
+ *
+ *	Machine type definition (RISC-V core depended)
+ */
+
+#ifndef __SYS_MACHINE_CORE_H__
+#define __SYS_MACHINE_CORE_H__
+
+@CPU_CORE_RISCV@
+@ALLOW_MISALIGN@
+@INT_BITWIDTH@
+@BIGENDIAN@
+
+#endif /* __SYS_MACHINE_CORE_H__ */

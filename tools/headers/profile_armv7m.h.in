@@ -1,0 +1,77 @@
+/*
+ *----------------------------------------------------------------------
+ *    micro T-Kernel 3.00.06A
+ *
+ *    Copyright (C) 2006-2023 by Ken Sakamura.
+ *    This software is distributed under the T-License 2.2.
+ *----------------------------------------------------------------------
+ *
+ *    Released by TRON Forum(http://www.tron.org) at 2023/03.
+ *
+ *----------------------------------------------------------------------
+ */
+
+/*
+ *	profile.h
+ *
+ *	Service Profile (ARMv7-M depended)
+ */
+
+#ifndef __SYS_PROFILE_CORE_H__
+#define __SYS_PROFILE_CORE_H__
+
+@TK_ALLOW_MISALIGN@
+@TK_BIGENDIAN@
+
+/*
+ * FPU and co-processors
+ */
+#ifdef CPU_CORE_ACM4F	/* ARM Cortex-M4F has FPU */
+@TK_SUPPORT_FPU@
+@TK_SUPPORT_COP0@
+#else
+@TK_SUPPORT_FPU_ELSE@
+@TK_SUPPORT_COP0_ELSE@
+#endif  /* CPU_CORE_ACM4F */
+
+@TK_SUPPORT_COP1@
+@TK_SUPPORT_COP2@
+@TK_SUPPORT_COP3@
+
+/*
+ * low-level function
+ */
+@TK_SUPPORT_REGOPS@
+@TK_SUPPORT_ASM@
+
+/*
+ * Interrupt
+ */
+@TK_SUPPORT_INTCTRL@
+@TK_HAS_ENAINTLEVEL@
+@TK_SUPPORT_CPUINTLEVEL@
+@TK_SUPPORT_CTRLINTLEVEL@
+@TK_SUPPORT_INTMODE@
+
+/*
+ * Cache control
+ */
+@TK_SUPPORT_CACHECTRL@
+@TK_SUPPORT_SETCACHEMODE@
+@TK_SUPPORT_WBCACHE@
+@TK_SUPPORT_WTCACHE@
+
+/*
+ * Real memory protection level of TA_RNGn (0..3)
+ */
+@TK_MEM_RNG0@
+@TK_MEM_RNG1@
+@TK_MEM_RNG2@
+@TK_MEM_RNG3@
+
+/*
+ * Device Support
+ */
+@TK_SUPPORT_MICROWAIT@
+
+#endif /* __SYS_PROFILE_CORE_H__ */

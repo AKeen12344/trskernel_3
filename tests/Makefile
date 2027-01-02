@@ -43,11 +43,11 @@ ifeq ($(VARIANT),soak)
 CFLAGS  += -DSOAK -DSTRESS_SEED=$(SEED) -DSTRESS_SEEDS=$(SEEDS) -DSTRESS_ROUNDS=$(ROUNDS)
 endif
 
-# The rdv variant builds with a modified copy of config/config.h
+# The rdv variant builds with modified copies of config.rs (for Rust) and config.h (for C)
 ifeq ($(VARIANT),rdv)
 CFLAGS  := -I$(BUILD)/config $(CFLAGS)
 ASFLAGS := -I$(BUILD)/config $(ASFLAGS)
-CONFIG  := $(BUILD)/config/config.h
+CONFIG  := $(BUILD)/config/config.h $(BUILD)/config/config.rs
 endif
 
 # The kernel and its CPU layer are in the Rust library; the C is the tests
@@ -69,6 +69,13 @@ $(BUILD)/config/config.h: $(ROOT)/config/config.h
 	    -e 's/^\(#define[[:space:]]*USE_LOWPOWER[[:space:]]*\)(0)/\1(1)/' \
 	    -e 's/^\(#define[[:space:]]*CNF_MAX_PORID[[:space:]]*\)(0)/\1(4)/' $< > $@
 
+$(BUILD)/config/config.rs: $(ROOT)/config/config.rs
+	@mkdir -p $(@D)
+	sed -e 's/^\(pub const USE_LEGACY_API: i32 = \)0;/\11;/' \
+	    -e 's/^\(pub const USE_OBJECT_NAME: i32 = \)0;/\11;/' \
+	    -e 's/^\(pub const USE_LOWPOWER: i32 = \)0;/\11;/' \
+	    -e 's/^\(pub const CNF_MAX_PORID: i32 = \)0;/\14;/' $< > $@
+
 # Tables that compare C with rust/types; rewritten only when they change
 $(BUILD)/abi/abi_table.c $(BUILD)/abi/abi_table.rs &: FORCE | $(CONFIG)
 	python3 abi/abi.py $(BUILD)/abi
@@ -76,10 +83,10 @@ $(BUILD)/abi/abi_table.c $(BUILD)/abi/abi_table.rs &: FORCE | $(CONFIG)
 $(BUILD)/abi/abi_table.o: $(BUILD)/abi/abi_table.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# The rendezvous variant's copy of config.h must reach Rust too
+# The rendezvous variant's copy of config.rs must reach Rust too
 export TRS_ABI_RS := $(abspath $(BUILD)/abi/abi_table.rs)
 ifeq ($(VARIANT),rdv)
-export TRS_CONFIG_H := $(abspath $(BUILD)/config/config.h)
+export TRS_CONFIG_RS_FILE := $(abspath $(BUILD)/config/config.rs)
 endif
 
 # Cargo tracks its own dependencies, so always ask it

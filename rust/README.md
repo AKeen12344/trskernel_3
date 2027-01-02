@@ -21,10 +21,13 @@ workspace is at the repository root.
 structures only the kernel uses (`kernel.rs`). The public C headers, which
 applications and the tests compile against, are generated from it (see below).
 
-`config/config.h` and `config_func.h` stay the only place to set options: the
-crate's build script reads them. Numbers become constants in `config`, and
-`USE_*` and `CHK_*` switches also become `cfg` flags (`use_mutex`). Those flags
+Options are set in `config/*.rs`. The build script of `types` also makes each
+`USE_*` and `CHK_*` switch that is on a `cfg` flag (`use_mutex`). Those flags
 exist only inside `types`; a crate that needs them must read them the same way.
+After a change, regenerate the C headers (below): C code reads `config/*.h`.
+
+What the C headers say about each processor and board is in
+`types/src/target`, one module for each header.
 
 The test builds check the two sides against each other. `tests/abi/abi.py`
 generates a table of every size, alignment, offset and value in C and in Rust,
@@ -47,19 +50,19 @@ Rust is the source, and the C headers of the API are generated from it:
     cargo install cbindgen --version 0.29.4 --locked
     python3 tools/gen_headers.py
 
-That covers the headers with types, constants or prototypes of the kernel, the
-system library, the monitor and the drivers: the files listed in
+That covers every header with values, types or prototypes: the ones listed in
 `tools/gen_headers.py`. Commit what it writes; CI fails if one differs from the
 Rust code.
 
+- Options come from `config/*.rs`.
 - Constants, types and packet layouts come from `rust/types`, and for the
-  drivers from `rust/drivers/src/api`.
+  drivers from `rust/drivers/src`.
 - Prototypes come from the functions the Rust crates export.
-- What only C has (macros such as `CONST` and `IMPORT`, and the declarations of
-  calls that are not implemented) is in `tools/headers/`.
+- What only C has (include guards, macros with arguments, inline functions and
+  the declarations of calls that are not implemented) is in `tools/headers/`.
 
-Headers that only include other headers or define C macros are written by hand.
-The kernel has no internal C headers.
+A header that only includes other headers is written by hand, as are the
+headers of the C tests and their boards.
 
 ## How it links
 

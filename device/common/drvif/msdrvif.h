@@ -27,24 +27,23 @@
 typedef struct S_MSDI	T_MSDI;
 
 typedef struct {
-	void*	exinf;		/* Extended information (may be optional) */
-	UB	devnm[L_DEVNM+1]; /* Physical device name */
-	ATR	drvatr;		/* Driver attributes */
-	ATR	devatr;		/* Device attributes */
-	INT	nsub;		/* Number of subunits */
-	INT	blksz;		/* Unique data block size (-1 = unknown) */
-
-	ER  (*openfn)( ID devid, UINT omode, T_MSDI* );
-	ER  (*closefn)( ID devid, UINT option, T_MSDI* );
-	INT (*readfn)( T_DEVREQ *req, T_MSDI *p_msdi );
-	INT (*writefn)( T_DEVREQ *req, T_MSDI *p_msdi );
-	INT (*eventfn)( INT evttyp, void *evtinf, T_MSDI* );
+	void *exinf;
+	UB devnm[L_DEVNM+1];
+	ATR drvatr;
+	ATR devatr;
+	INT nsub;
+	INT blksz;
+	ER (*openfn)(ID, UINT, T_MSDI*);
+	ER (*closefn)(ID, UINT, T_MSDI*);
+	INT (*readfn)(T_DEVREQ*, T_MSDI*);
+	INT (*writefn)(T_DEVREQ*, T_MSDI*);
+	INT (*eventfn)(INT, void*, T_MSDI*);
 } T_DMSDI;
 
 struct S_MSDI {
-	ID		devid;	/* Device ID*/
-	FastLock	lock;	/* Lock for exclusive access control */
-	T_DMSDI		dmsdi;	/* Device registration information */
+	ID devid;
+	FastLock lock;
+	T_DMSDI dmsdi;
 };
 
 
@@ -52,7 +51,7 @@ struct S_MSDI {
  * Device registration & Delete
  * 
  */
-IMPORT ER msdi_def_dev( T_DMSDI *ddev, T_IDEV *idev, T_MSDI** );	/* Register */
-IMPORT ER msdi_del_dev( T_MSDI* );					/* Delete */
+IMPORT ER msdi_def_dev(CONST T_DMSDI *dmsdi, T_IDEV *idev, T_MSDI **p_msdi);
+IMPORT ER msdi_del_dev(T_MSDI *msdi);
 
 #endif /* __DEVICE_MSDI_H__ */
