@@ -90,9 +90,35 @@ unsafe fn shutdown_system(_fin: INT) -> ! {
     crate::sysinit::halt()
 }
 
+// The default application (was `usermain.c`) returns 0 at once. It is weak, so
+// that the real one replaces it.
+#[cfg(target_arch = "arm")]
+core::arch::global_asm!(
+    ".syntax unified",
+    ".thumb",
+    ".section .text.usermain, \"ax\", %progbits",
+    ".weak usermain",
+    ".type usermain, %function",
+    ".thumb_func",
+    "usermain:",
+    "movs r0, #0",
+    "bx lr",
+    ".size usermain, . - usermain",
+);
+#[cfg(target_arch = "riscv32")]
+core::arch::global_asm!(
+    ".section .text.usermain, \"ax\", @progbits",
+    ".weak usermain",
+    ".type usermain, @function",
+    "usermain:",
+    "li a0, 0",
+    "ret",
+    ".size usermain, . - usermain",
+);
+
 unsafe extern "C" fn main() {
     extern "C" {
-        /// The application. A weak one that returns at once is the default.
+        /// The application.
         fn usermain() -> INT;
     }
     let mut fin = 1;

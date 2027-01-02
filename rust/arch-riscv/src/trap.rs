@@ -36,6 +36,32 @@ pub unsafe fn task_independent(f: impl FnOnce()) {
     *addr_of_mut!(knl_taskindp) -= 1;
 }
 
+// The default for traps nothing else takes (was `exc_hdr.c`). It is weak, so a
+// board may supply its own.
+core::arch::global_asm!(
+    ".section .text.knl_unhandled_trap, \"ax\", @progbits",
+    ".weak knl_unhandled_trap",
+    ".type knl_unhandled_trap, @function",
+    "knl_unhandled_trap:",
+    "j {body}",
+    ".size knl_unhandled_trap, . - knl_unhandled_trap",
+    body = sym unhandled,
+);
+
+extern "C" fn unhandled(_mcause: u32) -> ! {
+    #[cfg(all(use_exception_dbg_msg, use_tmonitor))]
+    unsafe {
+        extern "C" {
+            fn tm_printf(format: *const u8, ...) -> i32;
+        }
+        let format = c"*** Unhandled trap *** mcause:%x\n";
+        tm_printf(format.as_ptr().cast(), _mcause);
+    }
+    loop {
+        core::hint::spin_loop();
+    }
+}
+
 /// Depth of interrupt handlers, not counting the dispatcher.
 static mut NEST: u32 = 0;
 
