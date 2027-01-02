@@ -6,6 +6,7 @@ use core::ffi::c_void;
 
 use trs_types::{ER, E_NOMEM, E_OK, E_PAR, ID, INT, SZ, TDN_EVENT, T_DEVREQ, UB, UINT, UW, W};
 
+use crate::api::i2c::{TDN_I2C_EXEC, T_I2C_EXEC};
 use crate::common::*;
 use crate::msdrvif::T_MSDI;
 
@@ -13,21 +14,8 @@ const UNITS: u32 = 3;
 const MAX_SEND: SZ = 100;
 const MAX_RECEIVE: SZ = 100;
 
-/// Attribute data number of a combined send and receive
-const TDN_I2C_EXEC: W = -100;
-
 extern "C" {
     fn tk_swri_dev(dd: ID, start: W, buf: *const c_void, size: SZ, asize: *mut SZ) -> ER;
-}
-
-/// The data of `TDN_I2C_EXEC`.
-#[repr(C)]
-pub struct T_I2C_EXEC {
-    pub sadr: UW,
-    pub snd_size: SZ,
-    pub snd_data: *mut UB,
-    pub rcv_size: SZ,
-    pub rcv_data: *mut UB,
 }
 
 const EXEC_SIZE: SZ = core::mem::size_of::<T_I2C_EXEC>() as SZ;

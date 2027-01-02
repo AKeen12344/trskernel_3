@@ -46,14 +46,19 @@ Rust is the source, and C headers are being moved over to be generated from it:
     cargo install cbindgen --version 0.29.4 --locked
     python3 tools/gen_headers.py
 
-So far that is `errno.h`, `typedef.h` and `syscall.h` in `include/tk/`. Commit
-what it writes; CI fails if a generated header differs from the Rust code. The
-other headers are still written by hand.
+That covers the headers with types, constants or prototypes of the kernel, the
+system library, the monitor and the drivers: the files listed in
+`tools/gen_headers.py`. Commit what it writes; CI fails if one differs from the
+Rust code.
 
-- Constants, types and packet layouts come from `rust/types`, and the system
-  call prototypes from the `tk_` functions in `rust/kernel`.
+- Constants, types and packet layouts come from `rust/types`, and for the
+  drivers from `rust/drivers/src/api`.
+- Prototypes come from the functions the Rust crates export.
 - What only C has (macros such as `CONST` and `IMPORT`, and the declarations of
-  the two calls that are not implemented) is in `tools/headers/`.
+  calls that are not implemented) is in `tools/headers/`.
+
+Headers that only include other headers or define C macros are written by hand,
+and so are the internal headers.
 
 ## How it links
 

@@ -12,23 +12,12 @@ use trs_types::{
     T_DEVREQ, UB, UINT, UW, W,
 };
 
+use crate::api::ser::*;
 use crate::common::*;
 use crate::msdrvif::T_MSDI;
 
 const UNITS: usize = 5;
 const BUFFER_SIZE: u32 = 50;
-
-// Attribute data numbers (`T_DN_SER_ATR`)
-const TDN_SER_MODE: W = -100;
-const TDN_SER_SPEED: W = -101;
-const TDN_SER_SNDTMO: W = -102;
-const TDN_SER_RCVTMO: W = -103;
-const TDN_SER_COMERR: W = -104;
-/// Write only: a value other than 0 sends a break
-const TDN_SER_BREAK: W = -105;
-
-/// The receive buffer overflowed
-const ERR_OVERFLOW: UW = 1 << 7;
 
 // Defaults: 8 bits, 1 stop bit, no parity, no flow control. `ser_cnf.h` asked
 // for CTS and RTS but never got them, and the board has no pins set up for them
@@ -124,7 +113,7 @@ unsafe fn received(unit: u32, value: UB) {
         put(b, at, value);
         write_volatile(addr_of_mut!((*b).top), next);
     } else {
-        failed(unit, ERR_OVERFLOW);
+        failed(unit, DEV_SER_ERR_ROVR);
     }
     wake(b);
 }
