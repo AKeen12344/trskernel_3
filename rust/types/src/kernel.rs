@@ -1,6 +1,5 @@
-//! Kernel structures shared between C, assembly and Rust.
-//!
-//! Mirrors `kernel/knlinc/kernel.h` and `kernel/tkernel/{winfo,timer}.h`. `tests/abi/abi.py` checks every item here against C.
+//! The kernel's own structures, shared between Rust and assembly. No C code
+//! sees them; assembly takes offsets with `offset_of!`.
 
 use core::ffi::c_void;
 
@@ -122,7 +121,7 @@ pub union WINFO {
     pub mpf: WINFO_MPF,
 }
 
-/// Doubly linked queue (`include/sys/queue.h`).
+/// Doubly linked queue.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct QUEUE {
@@ -195,7 +194,7 @@ pub struct TCB {
 pub const KLOCKWAIT: UINT = 1;
 pub const KLOCKED: UINT = 2;
 
-/// Task states (`kernel/tkernel/task.h`), as held in `TCB::state`.
+/// Task states, as held in `TCB::state`.
 pub const TS_NONEXIST: UB = 0;
 pub const TS_READY: UB = 1;
 pub const TS_WAIT: UB = 2;
@@ -203,7 +202,7 @@ pub const TS_SUSPEND: UB = 4;
 pub const TS_WAITSUS: UB = 6;
 pub const TS_DORMANT: UB = 8;
 
-/// Ready queue (`kernel/tkernel/ready_queue.h`).
+/// Ready queue.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct RDYQUE {
@@ -217,7 +216,7 @@ pub struct RDYQUE {
     pub klocktsk: *mut TCB,
 }
 
-/// The common head of the control blocks (`kernel/tkernel/wait.h`).
+/// The common head of the control blocks.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct GCB {
@@ -227,7 +226,7 @@ pub struct GCB {
     pub objatr: ATR,
 }
 
-/// Kernel object lock (`kernel/tkernel/klock.h`).
+/// Kernel object lock.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct OBJLOCK {

@@ -5,7 +5,7 @@ workspace is at the repository root.
 
 | Crate | Holds | State |
 |---|---|---|
-| `types` | Types, error codes, constants, structures and configuration | Checked against the C headers |
+| `types` | Types, error codes, constants, structures and configuration | The source of the C headers |
 | `kernel` | The portable kernel (was `kernel/`) | Everything the portable C kernel did |
 | `arch-armv7m` | CPU layer for Armv7-M | Reset, context switch, interrupts, exceptions, task registers |
 | `arch-riscv` | CPU layer for RISC-V | Context switch and traps |
@@ -17,9 +17,9 @@ workspace is at the repository root.
 
 ## Types and configuration
 
-`types` mirrors the public C headers and the kernel structures that C, Rust and
-assembly share, under their C names. The C headers are what applications and the
-tests compile against, so a change to one must be made in both.
+`types` holds the types and constants of the API, under their C names, and the
+structures only the kernel uses (`kernel.rs`). The public C headers, which
+applications and the tests compile against, are generated from it (see below).
 
 `config/config.h` and `config_func.h` stay the only place to set options: the
 crate's build script reads them. Numbers become constants in `config`, and
@@ -30,6 +30,7 @@ The test builds check the two sides against each other. `tests/abi/abi.py`
 generates a table of every size, alignment, offset and value in C and in Rust,
 and the test "C and Rust agree" compares them in the running kernel. It also
 fails the build if a public header gains a type or constant that Rust lacks.
+The kernel's own structures have no C side, so nothing compares them.
 
 ## Keeping `unsafe` contained
 
@@ -41,7 +42,7 @@ are the first; the other modules still follow the C.
 
 ## C headers
 
-Rust is the source, and C headers are being moved over to be generated from it:
+Rust is the source, and the C headers of the API are generated from it:
 
     cargo install cbindgen --version 0.29.4 --locked
     python3 tools/gen_headers.py
@@ -57,8 +58,8 @@ Rust code.
 - What only C has (macros such as `CONST` and `IMPORT`, and the declarations of
   calls that are not implemented) is in `tools/headers/`.
 
-Headers that only include other headers or define C macros are written by hand,
-and so are the internal headers.
+Headers that only include other headers or define C macros are written by hand.
+The kernel has no internal C headers.
 
 ## How it links
 

@@ -27,7 +27,7 @@ RUSTTARGET := thumbv7em-none-eabi
 ARCH    := -mcpu=cortex-m4 -mthumb -mfloat-abi=soft
 endif
 COMMON  := $(ARCH) -ffreestanding -g3 -O0 -MMD -MP -D_IOTE_STM32L4_ \
-           -I$(ROOT)/include -I$(ROOT)/config -I$(ROOT)/kernel/knlinc -I$(ROOT)/kernel/tkernel -Iapi -Icommon -Iarch/armv7m
+           -I$(ROOT)/include -I$(ROOT)/config -Iapi -Icommon -Iarch/armv7m
 CFLAGS  := $(COMMON) -std=gnu11
 # Some assembly saves FPU registers, so the assembler must accept FPU instructions
 ASFLAGS := $(filter-out -mfloat-abi=% -mfpu=%,$(COMMON)) -mfpu=fpv4-sp-d16 \

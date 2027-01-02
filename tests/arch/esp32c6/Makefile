@@ -28,7 +28,7 @@ $(BUILD)/smoke.elf: start.S board.c smoke.c arch.h $(TESTS)/common/board.h esp32
 # ---- The kernel: C sources, the RISC-V CPU layer in Rust, and the tests ----
 
 KFLAGS := $(ARCH) -ffreestanding -g -O0 -MMD -MP -std=gnu11 -D_IOTE_ESP32C6_ \
-          -I$(ROOT)/include -I$(ROOT)/config -I$(ROOT)/kernel/knlinc -I$(ROOT)/kernel/tkernel \
+          -I$(ROOT)/include -I$(ROOT)/config \
           -I$(TESTS)/api -I$(TESTS)/common -I.
 
 # The base run ends on a fatal error on purpose; rdv shuts down normally
