@@ -1,6 +1,4 @@
-//! Intrusive doubly linked ring queues (`include/sys/queue.h`), for the kernel
-//! code ported to Rust. C code keeps using the header's inline functions on the
-//! same structures.
+//! Intrusive doubly linked ring queues.
 //!
 //! # Safety
 //! Every queue pointer, and every link reachable from it, must be valid, and
@@ -49,35 +47,4 @@ pub unsafe fn remove_next(que: *mut QUEUE) -> *mut QUEUE {
     (*que).next = (*entry).next;
     (*(*entry).next).prev = que;
     entry
-}
-
-/// For the test that compares these with the C functions.
-#[cfg(feature = "test-exports")]
-mod exports {
-    use super::*;
-
-    #[no_mangle]
-    unsafe extern "C" fn knl_rs_que_init(que: *mut QUEUE) {
-        init(que);
-    }
-
-    #[no_mangle]
-    unsafe extern "C" fn knl_rs_que_empty(que: *const QUEUE) -> trs_types::BOOL {
-        is_empty(que).into()
-    }
-
-    #[no_mangle]
-    unsafe extern "C" fn knl_rs_que_insert(entry: *mut QUEUE, que: *mut QUEUE) {
-        insert(entry, que);
-    }
-
-    #[no_mangle]
-    unsafe extern "C" fn knl_rs_que_remove(entry: *mut QUEUE) {
-        remove(entry);
-    }
-
-    #[no_mangle]
-    unsafe extern "C" fn knl_rs_que_remove_next(que: *mut QUEUE) -> *mut QUEUE {
-        remove_next(que)
-    }
 }

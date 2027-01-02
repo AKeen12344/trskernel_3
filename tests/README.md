@@ -46,9 +46,10 @@ STM32L4 board files, and the STM32L4 drivers, which the tests leave out.
 
 Some lines need more than system calls to reach:
 
-- `api/white.c` and parts of `api/devio.c` call internal functions or set
-  kernel variables directly, to reach guard code and internal services. These
-  use the C names and layouts that the Rust kernel keeps for them.
+- `rust/selftest`, and parts of `api/devio.c` through it, call internal
+  functions or set kernel variables directly, to reach guard code and internal
+  services. Its tests run with the others, and are left out of the coverage
+  figures.
 - The `base` run ends by calling `tk_ext_tsk()` from a handler, which is fatal
   by design. The other two runs end through the kernel's shutdown path.
 

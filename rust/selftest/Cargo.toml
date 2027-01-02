@@ -1,0 +1,10 @@
+[package]
+name = "trs-selftest"
+description = "Tests of what the system calls cannot reach, for the test images"
+version.workspace = true
+edition.workspace = true
+
+# The kernel is reached through its exported symbols, as C reaches it, so that
+# none of its code is copied into the tests
+[dependencies]
+trs-types = { path = "../types" }

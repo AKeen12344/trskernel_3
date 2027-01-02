@@ -1,7 +1,6 @@
 /* What the kernel needs from a board, the same on every architecture */
 #include <tk/tkernel.h>
 #include <tm/tmonitor.h>
-#include "kernel.h"
 #include "board.h"
 
 int		board_status = 2;
@@ -53,6 +52,8 @@ EXPORT void tm_rcv_dat( UB *buf, INT size )
 }
 
 /* The reset code calls main(); the kernel entry is knl_main() */
+IMPORT INT knl_main( void );
+
 int main( void )
 {
 	return knl_main();

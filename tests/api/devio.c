@@ -1,9 +1,14 @@
 /* Device manager: errors, limits, aborts and suspend */
 #include <limits.h>
 #include "core.h"
-#include "kernel.h"
-#include "sysmgr.h"
-#include "device.h"
+
+/* What only this test reaches inside the device manager */
+IMPORT ER   knl_initialize_devmgr( void );
+IMPORT ER   knl_finish_devmgr( void );
+IMPORT void knl_devmgr_cleanup( void );
+IMPORT void selftest_set_suspend_disable_count( INT count );
+IMPORT void selftest_forget_resource_block( void );
+IMPORT BOOL selftest_resource_block_is_the_kernels( void );
 
 /* Behaviour of the test driver, set by each test */
 static struct {
@@ -343,9 +348,9 @@ static void suspend( void )
 	drv.event_err = E_IO;
 	EQ(tk_sus_dev(TD_SUSPEND), E_IO);
 	drv.event_err = E_OK;
-	knl_DisSusCnt = INT_MAX;		/* cannot count that far up */
+	selftest_set_suspend_disable_count(INT_MAX);		/* cannot count that far up */
 	EQ(tk_sus_dev(TD_DISSUS), E_QOVR);
-	knl_DisSusCnt = 0;
+	selftest_set_suspend_disable_count(0);
 	res = tk_def_dev((UB*)"disk", NULL, NULL);	CHECK(res >= E_OK);
 	end();
 }
@@ -359,9 +364,9 @@ static void manager_lifecycle( void )
 	int	n;
 
 	/* resource block used before start-up, and clean-up when never used */
-	knl_resource_control_block.openq.next = NULL;
+	selftest_forget_resource_block();
 	knl_devmgr_cleanup();
-	CHECK(knl_GetResCB() == &knl_resource_control_block);
+	CHECK(selftest_resource_block_is_the_kernels());
 
 	/* clean-up closes what is still open and drops suspend locks */
 	begin(0);

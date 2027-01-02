@@ -15,6 +15,8 @@ mod systick;
 use trs_drivers as _;
 use trs_kernel as _;
 use trs_monitor as _;
+#[cfg(feature = "abi-check")]
+use trs_selftest as _;
 use trs_syslib as _;
 
 use trs_types as _;
