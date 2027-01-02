@@ -1,0 +1,58 @@
+/*
+ *----------------------------------------------------------------------
+ *    micro T-Kernel 3.00.06
+ *
+ *    Copyright (C) 2006-2022 by Ken Sakamura.
+ *    This software is distributed under the T-License 2.2.
+ *----------------------------------------------------------------------
+ *
+ *    Released by TRON Forum(http://www.tron.org) at 2022/10.
+ *
+ *----------------------------------------------------------------------
+ */
+
+/*
+ *	sysdef.h
+ *
+ *	System dependencies definition (STM32L4 IoT-Engine depended)
+ *	Included also from assembler program.
+ */
+
+#ifndef __SYS_SYSDEF_DEPEND_H__
+#define __SYS_SYSDEF_DEPEND_H__
+
+
+/* CPU-dependent definition */
+#include "../cpu/stm32l4/sysdef.h"
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Clock control definition
+ */
+
+/* RCC register initial value */
+@RCC_CFGR_INIT@
+@RCC_PLLCFGR_INIT@
+@RCC_PLLSAI1CFGR_INIT@
+@RCC_PLLSAI2CFGR_INIT@
+
+@RCC_CFGR_SW_INIT@
+@RCC_PLLCFGR_PLLSRC_INIT@
+
+/* Clock frequency 　*/
+@SYSCLK@
+@HCLK@
+@PCLK1@
+@PCLK2@
+@TMCLK@
+@TMCLK_KHz@
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Maximum value of Power-saving mode switching prohibition request.
+ * Used in tk_set_pow API.
+ */
+@LOWPOW_LIMIT@
+
+
+#endif /* __TK_SYSDEF_DEPEND_H__ */

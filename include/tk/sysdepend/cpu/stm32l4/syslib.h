@@ -30,18 +30,18 @@
 /*
  * Interrupt number
  */
-#define MIN_NVIC_INTNO	0		/* Minimum value of NVIC interrupt number */
-#define MAX_NVIC_INTNO	(N_INTVEC-1)	/* Maximum value of NVIC interrupt number */
-#define MIN_EXTI_INTNO	200		/* Minimum value of EXTI interrupt number */
-#define MAX_EXTI_INTNO	239		/* Maximum value of EXTO interrupt number */
+#define MIN_NVIC_INTNO	(0)	/* Minimum value of NVIC interrupt number */
+#define MAX_NVIC_INTNO	(N_INTVEC - 1)	/* Maximum value of NVIC interrupt number */
+#define MIN_EXTI_INTNO	(200)	/* Minimum value of EXTI interrupt number */
+#define MAX_EXTI_INTNO	(239)	/* Maximum value of EXTO interrupt number */
 
 /*
  * Interrupt mode ( Use SetIntMode )
  */
-#define IM_EDGE		0x0000		/* Edge trigger */
-#define IM_HI		0x0002		/* Interrupt at rising edge */
-#define IM_LOW		0x0001		/* Interrupt at falling edge */
-#define IM_BOTH		0x0003		/* Interrupt at both edge */
+#define IM_EDGE		(0x0000)	/* Edge trigger */
+#define IM_HI		(0x0002)	/* Interrupt at rising edge */
+#define IM_LOW		(0x0001)	/* Interrupt at falling edge */
+#define IM_BOTH		(0x0003)	/* Interrupt at both edge */
 
 
 /* ------------------------------------------------------------------------ */

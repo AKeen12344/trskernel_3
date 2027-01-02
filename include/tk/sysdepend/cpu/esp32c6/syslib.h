@@ -13,8 +13,8 @@
  * Interrupt numbers are the chip's peripheral source numbers. Levels run
  * from 1 (most urgent) to 14, as on the Arm targets.
  */
-#define IM_LEVEL	0x0000		/* Level triggered */
-#define IM_EDGE		0x0001		/* Edge triggered */
+#define IM_LEVEL	(0x0000)	/* Level triggered */
+#define IM_EDGE		(0x0001)	/* Edge triggered */
 
 /*
  * I/O port access

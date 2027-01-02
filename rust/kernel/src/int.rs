@@ -8,11 +8,11 @@
 
 use trs_types::{ER, FP, INT, T_DINT, UINT};
 
-/// Number of interrupt vectors (`include/sys/.../sysdef.h`).
+/// Number of interrupt vectors.
 #[cfg(all(not(use_static_ivt), target_arch = "arm"))]
-const N_INTVEC: UINT = 82;
+const N_INTVEC: UINT = trs_types::target::stm32l4::sysdef::N_INTVEC as UINT;
 #[cfg(all(not(use_static_ivt), target_arch = "riscv32"))]
-const N_INTVEC: UINT = 77;
+const N_INTVEC: UINT = trs_types::target::esp32c6::sysdef::N_INTVEC as UINT;
 
 extern "C" {
     #[cfg(not(use_static_ivt))]

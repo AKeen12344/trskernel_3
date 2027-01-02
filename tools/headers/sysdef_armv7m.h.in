@@ -1,0 +1,167 @@
+/*
+ *----------------------------------------------------------------------
+ *    micro T-Kernel 3.00.08
+ *
+ *    Copyright (C) 2006-2026 by Ken Sakamura.
+ *    This software is distributed under the T-License 2.2.
+ *----------------------------------------------------------------------
+ *
+ *    Released by TRON Forum(http://www.tron.org) at 2026/07.
+ *
+ *----------------------------------------------------------------------
+ */
+
+/*
+ *	sysdef_depend.h
+ *
+ *	System dependencies definition (ARMv7-M core depended)
+ *	Included also from assembler program.
+ */
+
+#ifndef __SYS_SYSDEF_DEPEND_CORE_H__
+#define __SYS_SYSDEF_DEPEND_CORE_H__
+
+/*
+ * Program status register (PSR)
+ */
+@PSR_N@
+@PSR_Z@
+@PSR_C@
+@PSR_V@
+@PSR_Q@
+
+@PSR_INT_MSK@
+
+// Exception model.
+#define EXP_M(n)	(n)			/* Exception model */
+@EXP_USR@
+@EXP_RST@
+@EXP_NMI@
+@EXP_HDF@
+@EXP_MEM@
+@EXP_BUS@
+@EXP_USF@
+@EXP_SVC@
+@EXP_DBG@
+@EXP_PSV@
+@EXP_STK@
+#define EXP_EXT(n)	(EXP_M(16) + n)	/* External interrupt */
+
+/* ------------------------------------------------------------------------ */
+
+/*
+ * NVIC register - System control block
+ */
+@SCB_ICSR@
+@SCB_VTOR@
+@SCB_AIRCR@
+
+@SCB_SCR@
+@SCB_CCR@
+@SCB_SHPR1@
+@SCB_SHPR2@
+@SCB_SHPR3@
+@SCB_SHCSR@
+@SCB_CFSR@
+@SCB_HFSR@
+
+@SCB_MMFAR@
+@SCB_BFAR@
+
+@SCB_STIR@
+
+@ICSR_PENDSVSET@
+@ICSR_PENDSVCLR@
+@ICSR_PENDSTCLR@
+
+@AIRCR_VECTKEY@
+@AIRCR_PRIGROUP7@
+@AIRCR_PRIGROUP6@
+@AIRCR_PRIGROUP5@
+@AIRCR_PRIGROUP4@
+@AIRCR_PRIGROUP3@
+@AIRCR_PRIGROUP2@
+@AIRCR_PRIGROUP1@
+@AIRCR_PRIGROUP0@
+
+/*
+ * The number of the implemented bit width for priority value fields.
+ * The LSB of (8-INTPRI_BITWIDTH) bits priority value is ignored, 
+ * Because each priory bits is INTPRI_BITWIDTH bits.
+ */
+#define INTPRI_VAL(x)	((x) << (8-INTPRI_BITWIDTH))
+
+
+/* SHPR: System Handler Priority Register
+ *   SHRP1    (ReV)     Usage     Bus       Memory
+ *   SHRP2    SVCall    (Rev)     (Rev)     (Rev)
+ *   SHPR3    SysTick   PendSV    (Rsv)     DebugMon-
+ */
+#define	SCB_SHPR2_VAL	((INTPRI_VAL(INTPRI_SVC)<<24))
+#define SCB_SHPR3_VAL	((INTPRI_VAL(INTPRI_SYSTICK)<<24)|(INTPRI_VAL(INTPRI_PENDSV)<<16))
+
+/*
+ * System Timer
+ */
+@SYST_CSR@
+@SYST_RVR@
+@SYST_CVR@
+
+/*
+ * NVIC (Nested Vectored Interrupt Controller)
+ */
+@NVIC_ICTR@
+
+@NVIC_ISER_BASE@
+#define NVIC_ISER(x)	(NVIC_ISER_BASE + (((x) / 32) << 2))
+
+@NVIC_ICER_BASE@
+#define NVIC_ICER(x)	(NVIC_ICER_BASE + (((x) / 32) << 2))
+
+@NVIC_ISPR_BASE@
+#define NVIC_ISPR(x)	(NVIC_ISPR_BASE + (((x) / 32) << 2))
+
+@NVIC_ICPR_BASE@
+#define NVIC_ICPR(x)	(NVIC_ICPR_BASE + (((x) / 32) << 2))
+
+@NVIC_IABR_BASE@
+#define NVIC_IABR(x)	(NVIC_IABR_BASE + (((x) / 32) << 2))
+
+/* Interrupt Priority Registers (IPR) are byte-accessible. */
+@NVIC_IPR_BASE@
+#define NVIC_IPR(x)	(NVIC_IPR_BASE + (x))
+
+
+#ifdef CPU_CORE_ACM4F	/* ARM Cortex-M4F has FPU */
+/*
+ * FPU (Floating point unit) register  - System control block
+ */
+@FPU_CPACR@
+@FPU_FPCCR@
+@FPU_FPCAR@
+@FPU_FPDSCR@
+
+@FPU_CPACR_FPUENABLE@
+@FPU_FPCCR_ASPEN@
+@FPU_FPCCR_LSPEN@
+
+#endif  /* CPU_CORE_ACM4F */
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Definition of minimum system stack size
+ *	Minimum system stack size when setting the system stack size
+ *	per task by 'tk_cre_tsk().'
+ *  this size must be larger than the size of SStackFrame
+ */
+@MIN_SYS_STACK_SIZE@
+
+/*
+ * Default task system stack 
+ */
+
+@DEFAULT_SYS_STKSZ@
+
+/* ------------------------------------------------------------------------ */
+
+#endif /* __SYS_SYSDEF_DEPEND_CORE_H__ */

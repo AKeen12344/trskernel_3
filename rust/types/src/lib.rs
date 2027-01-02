@@ -18,11 +18,15 @@ mod kernel;
 mod primitive;
 mod syscall;
 mod syslib;
+pub mod target;
 
-/// The options of `config/config.h` and `config/config_func.h`. Numbers are
-/// constants here; `USE_*` and `CHK_*` switches are also `cfg` flags.
+/// The options, which are set in `config/*.rs`. The build script also makes
+/// each `USE_*` and `CHK_*` switch that is on a `cfg` flag.
 pub mod config {
-    include!(concat!(env!("OUT_DIR"), "/config.rs"));
+    include!(env!("TRS_CONFIG_RS"));
+    include!("../../../config/config_func.rs");
+    include!("../../../config/config_tm.rs");
+    include!("../../../config/config_device.rs");
 }
 
 pub use arch::*;

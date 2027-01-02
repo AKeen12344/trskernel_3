@@ -10,7 +10,7 @@ ported.
 
 | Variant | Build | Adds |
 |---|---|---|
-| `base` | soft float, `config/config.h` as is | |
+| `base` | soft float, `config/config.rs` as is | |
 | `fpu` | hardware float | FPU context switching tests |
 | `rdv` | the options that are off by default, turned on in a generated copy of `config.h`: rendezvous, object names and power management | rendezvous, object name and power tests |
 
@@ -108,5 +108,5 @@ Limits of the port so far:
 
 - On Armv7-M a task that uses the FPU must be created with `TA_FPU`, or its
   s16-s31 are not saved across task switches. `ALWAYS_FPU_ATR` in
-  `config/config.h` has no effect.
+  `config/config.rs` has no effect.
 - The device manager uses one of the `CNF_MAX_FLGID` event flags.

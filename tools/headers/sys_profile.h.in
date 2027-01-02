@@ -1,0 +1,111 @@
+/*
+ *----------------------------------------------------------------------
+ *    micro T-Kernel 3.00.00
+ *
+ *    Copyright (C) 2006-2019 by Ken Sakamura.
+ *    This software is distributed under the T-License 2.1.
+ *----------------------------------------------------------------------
+ *
+ *    Released by TRON Forum(http://www.tron.org) at 2019/12/11.
+ *
+ *----------------------------------------------------------------------
+ */
+
+/*
+ *	profile.h
+ *
+ *	Service Profile
+ */
+
+#ifndef __SYS_PROFILE_H__
+#define __SYS_PROFILE_H__
+
+#include <sys/machine.h>
+
+/*
+ **** System-depeneded profile
+ */
+
+/* System dependencies */
+#define PROF_PATH_(a)		#a
+#define PROF_PATH(a)		PROF_PATH_(a)
+#define PROF_SYSDEP()		PROF_PATH(sysdepend/TARGET_DIR/profile.h)
+#include PROF_SYSDEP()
+
+
+/* 
+ **** Common profile
+ */
+
+/*
+ * OS type and version
+ */
+@TK_SPECVER_MAGIC@
+@TK_SPECVER_MAJOR@
+@TK_SPECVER_MINOR@
+@TK_SPECVER@
+
+/*
+ * Maximum task priority (>= 16)
+ */
+@TK_MAX_TSKPRI@
+@TK_WAKEUP_MAXCNT@
+@TK_SEMAPHORE_MAXCNT@
+/*
+ * Maximum queuing count of the forced wait of tasks.
+ */
+@TK_SUSPEND_MAXCNT@
+
+/*
+ * Device Driver
+ */
+@TK_SUPPORT_TASKEVENT@
+@TK_SUPPORT_DISWAI@
+
+/*
+ * Memory management
+ */
+@TK_SUPPORT_USERBUF@
+@TK_SUPPORT_AUTOBUF@
+@TK_SUPPORT_MEMLIB@
+
+/*
+ * Task exception
+ */
+@TK_SUPPORT_TASKEXCEPTION@
+
+/*
+ * Subsystem
+ */
+@TK_SUPPORT_SUBSYSTEM@
+@TK_SUPPORT_SSYEVENT@
+
+/*
+ * System configuration information
+ */
+@TK_SUPPORT_SYSCONF@
+
+/*
+ * Data types and size
+ */
+@TK_HAS_DOUBLEWORD@
+@TK_SUPPORT_USEC@
+@TK_SUPPORT_LARGEDEV@
+@TK_SUPPORT_SERCD@
+
+/*
+ * other function
+ */
+@TK_TRAP_SVC@
+@TK_HAS_SYSSTACK@
+@TK_SUPPORT_UTC@
+@TK_SUPPORT_TRONTIME@
+
+/*
+ * Debug support
+ */
+@TK_SUPPORT_DSNAME@
+@TK_SUPPORT_DBGSPT@
+
+
+#endif /* __SYS_PROFILE_H__ */

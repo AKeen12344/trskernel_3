@@ -1,0 +1,22 @@
+/*
+ *	sysdef.h
+ *
+ *	System dependencies (ESP32-C6)
+ */
+
+#ifndef __TK_SYSDEF_DEPEND_CPU_H__
+#define __TK_SYSDEF_DEPEND_CPU_H__
+
+#include "../../../machine.h"
+#include "../core/riscv/sysdef.h"
+
+@N_INTVEC@
+
+@MIN_TIMER_PERIOD@
+@MAX_TIMER_PERIOD@
+
+@CPU_HAS_PTMR@
+@CPU_HAS_FPU@
+@CPU_HAS_DSP@
+
+#endif /* __TK_SYSDEF_DEPEND_CPU_H__ */

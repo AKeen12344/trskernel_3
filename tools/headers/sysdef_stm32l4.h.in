@@ -1,0 +1,505 @@
+/*
+ *----------------------------------------------------------------------
+ *    micro T-Kernel 3.00.06A
+ *
+ *    Copyright (C) 2006-2023 by Ken Sakamura.
+ *    This software is distributed under the T-License 2.2.
+ *----------------------------------------------------------------------
+ *
+ *    Released by TRON Forum(http://www.tron.org) at 2023/03.
+ *
+ *----------------------------------------------------------------------
+ */
+
+/*
+ *	sysdef.h
+ *
+ *	System dependencies definition (STM32L4 depended)
+ *	Included also from assembler program.
+ */
+
+#ifndef __TK_SYSDEF_DEPEND_CPU_H__
+#define __TK_SYSDEF_DEPEND_CPU_H__
+
+#include "../../../machine.h"
+
+/* CPU Core-dependent definition */
+#include "../core/armv7m/sysdef.h"
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Internal Memorie (Main RAM)
+ */
+
+/* STM32L478, STM32L486 Internal SRAM1   0x20000000 - 0x20017FFF  (Size 96KB) */
+#if CPU_STM32L476 | CPU_STM32L486
+@INTERNAL_RAM_SIZE@
+@INTERNAL_RAM_START@
+#endif
+
+@INTERNAL_RAM_END@
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Initial Stack pointer (Used in initialization process)
+ */
+@INITIAL_SP@
+
+
+/* ------------------------------------------------------------------------ */
+/*
+ * System configuration controller (SYSCFG)
+ */
+
+@SYSCFG_BASE@
+
+@SYSCFG_MEMRMP@
+@SYSCFG_CFGR1@
+@SYSCFG_EXTICR1@
+@SYSCFG_EXTICR2@
+@SYSCFG_EXTICR3@
+@SYSCFG_EXTICR4@
+@SYSCFG_SCSR@
+@SYSCFG_CFGR2@
+@SYSCFG_SWPR@
+@SYSCFG_SKR@
+@SYSCFG_SWPR2@
+
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Internal flash memory controls
+ */
+
+@FLASH_BASE@
+
+@FLASH_ACR@
+@FLASH_PDKEYR@
+@FLASH_KEYR@
+@FLASH_OPTKEYR@
+@FLASH_SR@
+@FLASH_CR@
+@FLASH_ECCR@
+@FLASH_OPTR@
+@FLASH_PCROP1SR@
+@FLASH_PCROP1ER@
+@FLASH_WRP1AR@
+@FLASH_WRP1BR@
+@FLASH_PCROP2SR@
+@FLASH_PCROP2ER@
+@FLASH_WRP2AR@
+@FLASH_WRP2BR@
+@FLASH_CFGR@
+
+
+/* FLASH_ACR bit definition */
+@FLASH_ACR_SLEEP_PD@
+@FLASH_ACR_RUN_PD@
+@FLASH_ACR_DCRST@
+@FLASH_ACR_ICRST@
+@FLASH_ACR_DCEN@
+@FLASH_ACR_ICEN@
+@FLASH_ACR_PRFTEN@
+@FLASH_ACR_LATENCY_MASK@
+#define FLASH_ACR_LATENCY(n)	(((_UW)(n)<<0) & FLASH_ACR_LATENCY_MASK)
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Power & Clock Control
+ */
+/*
+ * PWR (Power Control) registers
+*/
+@PWR_BASE@
+@PWR_CR1@
+@PWR_CR2@
+@PWR_CR3@
+@PWR_CR4@
+@PWR_SR1@
+@PWR_SR2@
+@PWR_SCR@
+@PWR_PUCRA@
+@PWR_PDCRA@
+@PWR_PUCRB@
+@PWR_PDCRB@
+@PWR_PUCRC@
+@PWR_PDCRC@
+@PWR_PUCRD@
+@PWR_PDCRD@
+@PWR_PUCRE@
+@PWR_PDCRE@
+@PWR_PUCRF@
+@PWR_PDCRF@
+@PWR_PUCRG@
+@PWR_PDCRG@
+@PWR_PUCRH@
+@PWR_PDCRH@
+@PWR_PUCRI@
+@PWR_PDCRI@
+
+/* PWR_CR1 bit definition */
+@PWR_CR1_LPR@
+
+@PWR_CR1_VOS@
+@PWR_CR1_VOS_RANGE1@
+@PWR_CR1_VOS_RANGE2@
+
+@PWR_CR1_DBP@
+@PWR_CR1_LPMS@
+@PWR_CR1_LPMS_STOP0@
+@PWR_CR1_LPMS_STOP1@
+@PWR_CR1_LPMS_STOP2@
+@PWR_CR1_LPMS_STANDBY@
+@PWR_CR1_LPMS_SHUTDOWN@
+
+/* PWR register initial value */
+/* PWR_CR1 */
+@PWR_CR1_INIT@
+
+/*
+ * RCC (Reset & Clock control) registers
+ */
+@RCC_BASE@
+@RCC_CR@
+@RCC_ICSCR@
+@RCC_CFGR@
+@RCC_PLLCFGR@
+@RCC_PLLSAI1CFGR@
+@RCC_PLLSAI2CFGR@
+@RCC_CIER@
+@RCC_CIFR@
+@RCC_CICR@
+@RCC_AHB1RSTR@
+@RCC_AHB2RSTR@
+@RCC_AHB3RSTR@
+@RCC_APB1RSTR1@
+@RCC_APB1RSTR2@
+@RCC_APB2RSTR@
+@RCC_AHB1ENR@
+@RCC_AHB2ENR@
+@RCC_AHB3ENR@
+@RCC_APB1ENR1@
+@RCC_APB1ENR2@
+@RCC_APB2ENR@
+@RCC_AHB1SMENR@
+@RCC_AHB2SMENR@
+@RCC_AHB3SMENR@
+@RCC_APB1SMENR1@
+@RCC_APB1SMENR2@
+@RCC_APB2SMENR@
+@RCC_CCIPR@
+@RCC_BDCR@
+@RCC_CSR@
+@RCC_CRRCR@
+@RCC_CCIPR2@
+
+/* RCC_CR bit definition */
+@RCC_CR_PLLSAI2RDY@
+@RCC_CR_PLLSAI2ON@
+@RCC_CR_PLLSAI1RDY@
+@RCC_CR_PLLSAI1ON@
+@RCC_CR_PLLRDY@
+@RCC_CR_PLLON@
+@RCC_CR_CSSON@
+@RCC_CR_HSEBYP@
+@RCC_CR_HSERDY@
+@RCC_CR_HSEON@
+@RCC_CR_HSIASFS@
+@RCC_CR_HSIRDY@
+@RCC_CR_HSIKERON@
+@RCC_CR_HSION@
+@RCC_CR_MSIRANGE@
+@RCC_CR_MSIRGSEL@
+@RCC_CR_MSIPLLEN@
+@RCC_CR_MSIRDY@
+@RCC_CR_MSION@
+
+/* MSI clock range value (RCC_CR_MSIRANGE) */
+@RCC_CR_MSIRANGE_100K@
+@RCC_CR_MSIRANGE_200K@
+@RCC_CR_MSIRANGE_400K@
+@RCC_CR_MSIRANGE_800K@
+@RCC_CR_MSIRANGE_1M@
+@RCC_CR_MSIRANGE_2M@
+@RCC_CR_MSIRANGE_4M@
+@RCC_CR_MSIRANGE_8M@
+@RCC_CR_MSIRANGE_16M@
+@RCC_CR_MSIRANGE_24M@
+@RCC_CR_MSIRANGE_32M@
+@RCC_CR_MSIRANGE_48M@
+
+/* RCC_CFGR bit definition */
+@RCC_CFGR_MCOPRE@
+@RCC_CFGR_MCOSEL@
+@RCC_CFGR_STOPWUCK@
+@RCC_CFGR_PPRE2@
+@RCC_CFGR_PPRE1@
+@RCC_CFGR_HPRE@
+@RCC_CFGR_SWS@
+@RCC_CFGR_SW@
+
+@RCC_CFGR_SWS_MSI@
+@RCC_CFGR_SWS_HSI16@
+@RCC_CFGR_SWS_HSE@
+@RCC_CFGR_SWS_PLL@
+
+@RCC_CFGR_SW_MSI@
+@RCC_CFGR_SW_HSI16@
+@RCC_CFGR_SW_HSE@
+@RCC_CFGR_SW_PLL@
+
+/* RCC_PLLCFGR bit definition */
+@RCC_PLLCFGR_PLLR@
+@RCC_PLLCFGR_PLLREN@
+@RCC_PLLCFGR_PLLQ@
+@RCC_PLLCFGR_PLLQEN@
+@RCC_PLLCFGR_PLLP@
+@RCC_PLLCFGR_PLLPEN@
+@RCC_PLLCFGR_PLLN@
+@RCC_PLLCFGR_PLLM@
+@RCC_PLLCFGR_PLLSRC@
+
+@RCC_PLLCFGR_PLLSRC_NON@
+@RCC_PLLCFGR_PLLSRC_MSI@
+@RCC_PLLCFGR_PLLSRC_HSI@
+@RCC_PLLCFGR_PLLSRC_HSE@
+
+/* RCC_APB1ENR1 bit definition */
+@RCC_APB1ENR1_LPTIM1EN@
+@RCC_APB1ENR1_OPAMPEN@
+@RCC_APB1ENR1_DAC1EN@
+@RCC_APB1ENR1_PWREN@
+@RCC_APB1ENR1_CAN1EN@
+@RCC_APB1ENR1_CRSEN@
+@RCC_APB1ENR1_I2C3EN@
+@RCC_APB1ENR1_I2C2EN@
+@RCC_APB1ENR1_I2C1EN@
+@RCC_APB1ENR1_UART5EN@
+@RCC_APB1ENR1_UART4EN@
+@RCC_APB1ENR1_USART3EN@
+@RCC_APB1ENR1_USART2EN@
+@RCC_APB1ENR1_SPI3EN@
+@RCC_APB1ENR1_SPI2EN@
+@RCC_APB1ENR1_WWDGEN@
+@RCC_APB1ENR1_RTCAPBEN@
+@RCC_APB1ENR1_TIM7EN@
+@RCC_APB1ENR1_TIM6EN@
+@RCC_APB1ENR1_TIM5EN@
+@RCC_APB1ENR1_TIM4EN@
+@RCC_APB1ENR1_TIM3EN@
+@RCC_APB1ENR1_TIM2EN@
+
+/* RCC_APB1ENR2 bit definition */
+@RCC_APB1ENR2_LPTIM2EN@
+@RCC_APB1ENR2_SWPMI1EN@
+@RCC_APB1ENR2_I2C4EN@
+@RCC_APB1ENR2_LPUART1EN@
+
+/* RCC_APB2ENR bit definition */
+@RCC_APB2ENR_DFSDM1EN@
+@RCC_APB2ENR_SAI2EN@
+@RCC_APB2ENR_SAI1EN@
+@RCC_APB2ENR_TIM17EN@
+@RCC_APB2ENR_TIM16EN@
+@RCC_APB2ENR_TIM15EN@
+@RCC_APB2ENR_USART1EN@
+@RCC_APB2ENR_TIM8EN@
+@RCC_APB2ENR_SPI1EN@
+@RCC_APB2ENR_TIM1EN@
+@RCC_APB2ENR_SDMMC1EN@
+@RCC_APB2ENR_FWEN@
+@RCC_APB2ENR_SYSCFGEN@
+
+/* RCC_AHB2ENR bit definition */
+@RCC_AHB2ENR_GPIOAEN@
+@RCC_AHB2ENR_GPIOBEN@
+@RCC_AHB2ENR_GPIOCEN@
+@RCC_AHB2ENR_GPIODEN@
+@RCC_AHB2ENR_GPIOEEN@
+@RCC_AHB2ENR_GPIOFEN@
+@RCC_AHB2ENR_GPIOGEN@
+@RCC_AHB2ENR_GPIOHEN@
+@RCC_AHB2ENR_GPIOIEN@
+@RCC_AHB2ENR_ADCEN@
+
+/* RCC_CCIPR bit definition */
+@RCC_CCIPR_USARTxSEL@
+@RCC_CCIPR_LPUART1SEL@
+@RCC_CCIPR_I2CxSEL@
+@RCC_CCIPR_LPTIMxSEL@
+@RCC_CCIPR_SAIxSEL@
+@RCC_CCIPR_CLK48SEL@
+@RCC_CCIPR_ADCSEL@
+@RCC_CCIPR_SWPMI1SEL@
+@RCC_CCIPR_DFSDM1SEL@
+
+
+/* ------------------------------------------------------------------------ */
+/*
+ * System Timer clock
+ */
+
+/* Settable interval range (millisecond) */
+@MIN_TIMER_PERIOD@
+@MAX_TIMER_PERIOD@
+
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Number of Interrupt vectors
+ */
+@N_INTVEC@
+@N_SYSVEC@
+
+/*
+ * The number of the implemented bit width for priority value fields.
+ */
+@INTPRI_BITWIDTH@
+
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Interrupt Priority Levels
+ */
+@INTPRI_MAX_EXTINT_PRI@
+@INTPRI_SVC@
+@INTPRI_SYSTICK@
+@INTPRI_PENDSV@
+
+/*
+ * Time-event handler interrupt level
+ */
+@TIMER_INTLEVEL@
+
+/* ------------------------------------------------------------------------ */
+/*
+ * EXTI (Extended interrupt controller)
+ */
+@EXTI_BASE@
+
+@EXTI_IMR1@
+@EXTI_EMR1@
+@EXTI_RTSR1@
+@EXTI_FTSR1@
+@EXTI_SWIER1@
+@EXTI_PR1@
+@EXTI_IMR2@
+@EXTI_EMR2@
+@EXTI_RTSR2@
+@EXTI_FTSR2@
+@EXTI_SWIER2@
+@EXTI_PR2@
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Watchdog Timer
+ */
+
+/* ------------------------------------------------------------------------ */
+/*
+ * GPIO
+ */
+@GPIOA_BASE@
+@GPIOB_BASE@
+@GPIOC_BASE@
+@GPIOD_BASE@
+@GPIOE_BASE@
+@GPIOF_BASE@
+@GPIOG_BASE@
+@GPIOH_BASE@
+@GPIOI_BASE@
+
+#define GPIO_MODER(n)	(GPIO##n##_BASE + 0x00)		/* GPIO port mode register */
+#define GPIO_OTYPER(n)	(GPIO##n##_BASE + 0x04)		/* GPIO port output type register */
+#define GPIO_OSPEEDR(n)	(GPIO##n##_BASE + 0x08)		/* GPIO port output speed register */
+#define GPIO_PUPDR(n)	(GPIO##n##_BASE + 0x0C)		/* GPIO port pull-up/pull-down register */
+#define GPIO_IDR(n)	(GPIO##n##_BASE + 0x10)		/* GPIO port input data register */
+#define GPIO_ODR(n)	(GPIO##n##_BASE + 0x14)		/* GPIO port output data register */
+#define GPIO_BSRR(n)	(GPIO##n##_BASE + 0x18)		/* GPIO port bit set/reset register */
+#define GPIO_LCKR(n)	(GPIO##n##_BASE + 0x1C)		/* GPIO port configuration lock register */
+#define GPIO_AFRL(n)	(GPIO##n##_BASE + 0x20)		/* GPIO alternate function low register */
+#define GPIO_AFRH(n)	(GPIO##n##_BASE + 0x24)		/* GPIO alternate function high register */
+#define GPIO_BRR(n)	(GPIO##n##_BASE + 0x28)		/* GPIO port bit reset register */
+#define	GPIO_ASCR(n)	(GPIO##n##_BASE + 0x2C)		/* GPIO port analog switch control register */
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Physical timer (for STM32L4)
+ */
+@CPU_HAS_PTMR@
+
+/* Timer register definition */
+@TIM2_BASE@
+@TIM3_BASE@
+@TIM4_BASE@
+@TIM5_BASE@
+@TIM6_BASE@
+@TIM7_BASE@
+
+@TIMxCR1@
+@TIMxCR2@
+@TIMxSMCR@
+@TIMxDIER@
+@TIMxSR@
+@TIMxEGR@
+@TIMxCCMR1@
+@TIMxCCMR2@
+@TIMxCCER@
+@TIMxCNT@
+@TIMxPSC@
+@TIMxARR@
+@TIMxCCR1@
+@TIMxCCR2@
+@TIMxCCR3@
+@TIMxCCR4@
+@TIMxDCR@
+@TIMxDMAR@
+@TIMxOR1@
+@TIMxOR2@
+
+@TIMxCR1_CEN@
+@TIMxCR1_OPM@
+@TIMxCR1_DIR@
+@TIMxDIER_UIE@
+@TIMxSR_UIF@
+@TIMxEGR_UG@
+
+/* Prescaler value */
+@TIM2PSC_PSC_INIT@
+@TIM3PSC_PSC_INIT@
+@TIM4PSC_PSC_INIT@
+@TIM5PSC_PSC_INIT@
+
+/* Physical timer interrupt number */
+@INTNO_TIM2@
+@INTNO_TIM3@
+@INTNO_TIM4@
+@INTNO_TIM5@
+
+/* Physical timer interrupt priority */
+@INTPRI_TIM2@
+@INTPRI_TIM3@
+@INTPRI_TIM4@
+@INTPRI_TIM5@
+
+/* Phycail timer Maximum count */
+@PTMR_MAX_CNT16@
+@PTMR_MAX_CNT32@
+
+/* ------------------------------------------------------------------------ */
+/*
+ * Coprocessor
+ */
+@CPU_HAS_FPU@
+@CPU_HAS_DSP@
+
+/*
+ *  Number of coprocessors to use. Depends on user configuration
+ */
+#if USE_FPU
+@NUM_COPROCESSOR@
+#else
+@NUM_COPROCESSOR_ELSE@
+#endif
+
+#endif /* __TK_SYSDEF_DEPEND_CPU_H__ */

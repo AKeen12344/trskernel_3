@@ -1,0 +1,15 @@
+/*
+ *	profile.h
+ *
+ *	Service profile (ESP32-C6)
+ */
+
+#ifndef __SYS_DEPEND_PROFILE_CPU_H__
+#define __SYS_DEPEND_PROFILE_CPU_H__
+
+#include "../core/riscv/profile.h"
+@TK_SUPPORT_IOPORT@
+@TK_SUPPORT_PTIMER@
+@TK_MAX_PTIMER@
+
+#endif /* __SYS_DEPEND_PROFILE_CPU_H__ */

@@ -28,11 +28,11 @@
 
 /* ----- STM32L4 IoT-Engine (CPU: STM32L486VGT6) definition ----- */
 
-#define IOTE_STM32L4		1		/* Target system   : STM32L4 IoT-Engine */
-#define CPU_STM32L4		1		/* Target CPU type : STM32L4 series */
-#define CPU_STM32L486		1		/* Target CPU      : STM32L486 */
-#define CPU_CORE_ARMV7M		1		/* Target CPU-Core type : ARMv7-M */
-#define CPU_CORE_ACM4F		1		/* Target CPU-Core      : ARM Cortex-M4F */
+#define IOTE_STM32L4	(1)	/* Target system   : STM32L4 IoT-Engine */
+#define CPU_STM32L4	(1)	/* Target CPU type : STM32L4 series */
+#define CPU_STM32L486	(1)	/* Target CPU      : STM32L486 */
+#define CPU_CORE_ARMV7M	(1)	/* Target CPU-Core type : ARMv7-M */
+#define CPU_CORE_ACM4F	(1)	/* Target CPU-Core      : ARM Cortex-M4F */
 
 #define TARGET_DIR		iote_stm32l4	/* Sysdepend-Directory name */
 #define KNL_SYSDEP_PATH		iote_stm32l4	/* Kernel sysdepend path */

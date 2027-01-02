@@ -28,12 +28,12 @@
 
 /* ----- ARMv7-M definition ----- */
 
-#define ALLOW_MISALIGN		0
-#define INT_BITWIDTH		32
+#define ALLOW_MISALIGN	(0)
+#define INT_BITWIDTH	(32)
 
 /*
  * Endianness
  */
-#define BIGENDIAN		0	/* Default (Little Endian) */
+#define BIGENDIAN	(0)	/* Default (Little Endian) */
 
 #endif /* __SYS_MACHINE_CORE_H__ */

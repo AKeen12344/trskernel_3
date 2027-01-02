@@ -36,10 +36,10 @@ ifeq ($(VARIANT),base)
 KFLAGS += -DFINISH_FATAL=1
 endif
 
-# The rendezvous variant builds with a modified copy of config/config.h
+# The rendezvous variant builds with modified copies of config.rs (for Rust) and config.h (for C)
 ifeq ($(VARIANT),rdv)
 KFLAGS := -I$(OUT)/config $(KFLAGS)
-CONFIG := $(OUT)/config/config.h
+CONFIG := $(OUT)/config/config.h $(OUT)/config/config.rs
 endif
 
 OBJS := $(patsubst $(TESTS)/%.c,$(OUT)/tests/%.o,$(wildcard $(TESTS)/api/*.c $(TESTS)/common/*.c)) \
@@ -62,6 +62,13 @@ $(OUT)/config/config.h: $(ROOT)/config/config.h
 	    -e 's/^\(#define[[:space:]]*USE_LOWPOWER[[:space:]]*\)(0)/\1(1)/' \
 	    -e 's/^\(#define[[:space:]]*CNF_MAX_PORID[[:space:]]*\)(0)/\1(4)/' $< > $@
 
+$(OUT)/config/config.rs: $(ROOT)/config/config.rs
+	@mkdir -p $(@D)
+	sed -e 's/^\(pub const USE_LEGACY_API: i32 = \)0;/\11;/' \
+	    -e 's/^\(pub const USE_OBJECT_NAME: i32 = \)0;/\11;/' \
+	    -e 's/^\(pub const USE_LOWPOWER: i32 = \)0;/\11;/' \
+	    -e 's/^\(pub const CNF_MAX_PORID: i32 = \)0;/\14;/' $< > $@
+
 # Tables that compare C with rust/types; rewritten only when they change
 $(OUT)/abi/abi_table.c $(OUT)/abi/abi_table.rs &: FORCE | $(CONFIG)
 	python3 $(TESTS)/abi/abi.py $(OUT)/abi
@@ -69,10 +76,10 @@ $(OUT)/abi/abi_table.c $(OUT)/abi/abi_table.rs &: FORCE | $(CONFIG)
 $(OUT)/abi/abi_table.o: $(OUT)/abi/abi_table.c
 	$(CC) $(KFLAGS) -c $< -o $@
 
-# The rendezvous variant's copy of config.h must reach Rust too
+# The rendezvous variant's copy of config.rs must reach Rust too
 export TRS_ABI_RS := $(abspath $(OUT)/abi/abi_table.rs)
 ifeq ($(VARIANT),rdv)
-export TRS_CONFIG_H := $(abspath $(OUT)/config/config.h)
+export TRS_CONFIG_RS_FILE := $(abspath $(OUT)/config/config.rs)
 endif
 
 # Cargo tracks its own dependencies, so always ask it
