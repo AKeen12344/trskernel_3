@@ -24,6 +24,7 @@ dependencies = [
  "trs-drivers",
  "trs-kernel",
  "trs-monitor",
+ "trs-selftest",
  "trs-syslib",
  "trs-types",
 ]
@@ -36,6 +37,7 @@ dependencies = [
  "trs-drivers",
  "trs-kernel",
  "trs-monitor",
+ "trs-selftest",
  "trs-syslib",
  "trs-types",
 ]
@@ -60,6 +62,13 @@ name = "trs-monitor"
 version = "0.1.0"
 dependencies = [
  "trs-kernel",
+ "trs-types",
+]
+
+[[package]]
+name = "trs-selftest"
+version = "0.1.0"
+dependencies = [
  "trs-types",
 ]
 

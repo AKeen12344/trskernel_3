@@ -28,7 +28,7 @@ $(BUILD)/smoke.elf: start.S board.c smoke.c arch.h $(TESTS)/common/board.h esp32
 # ---- The kernel: C sources, the RISC-V CPU layer in Rust, and the tests ----
 
 KFLAGS := $(ARCH) -ffreestanding -g -O0 -MMD -MP -std=gnu11 -D_IOTE_ESP32C6_ \
-          -I$(ROOT)/include -I$(ROOT)/config -I$(ROOT)/kernel/knlinc -I$(ROOT)/kernel/tkernel \
+          -I$(ROOT)/include -I$(ROOT)/config \
           -I$(TESTS)/api -I$(TESTS)/common -I.
 
 # The base run ends on a fatal error on purpose; rdv shuts down normally
@@ -42,12 +42,7 @@ KFLAGS := -I$(OUT)/config $(KFLAGS)
 CONFIG := $(OUT)/config/config.h
 endif
 
-DIRS := kernel/tkernel kernel/usermain \
-        kernel/sysdepend/cpu/core/riscv
-
-SRCS := $(foreach d,$(DIRS),$(wildcard $(ROOT)/$(d)/*.c))
-OBJS := $(patsubst $(ROOT)/%.c,$(OUT)/%.o,$(SRCS)) \
-        $(patsubst $(TESTS)/%.c,$(OUT)/tests/%.o,$(wildcard $(TESTS)/api/*.c $(TESTS)/common/*.c)) \
+OBJS := $(patsubst $(TESTS)/%.c,$(OUT)/tests/%.o,$(wildcard $(TESTS)/api/*.c $(TESTS)/common/*.c)) \
         $(OUT)/tests/port.o $(OUT)/tests/board.o $(OUT)/tests/start.o \
         $(OUT)/abi/abi_table.o
 
@@ -90,10 +85,6 @@ FORCE:
 # the board's strong knl_unhandled_trap() replaces the kernel's weak one
 $(ELF): $(OBJS) $(RUSTLIB) esp32c6.ld
 	$(CC) $(ARCH) -nostdlib -T esp32c6.ld -o $@ $(OBJS) $(RUSTLIB) -lgcc
-
-$(OUT)/%.o: $(ROOT)/%.c
-	@mkdir -p $(@D)
-	$(CC) $(KFLAGS) -c $< -o $@
 
 $(OUT)/tests/%.o: $(TESTS)/%.c
 	@mkdir -p $(@D)

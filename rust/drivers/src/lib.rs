@@ -7,6 +7,7 @@
 #![no_std]
 #![allow(non_camel_case_types)]
 
+pub mod api;
 pub mod msdrvif;
 
 #[cfg(all(target_arch = "arm", use_sdev_drv, devcnf_use_adc))]

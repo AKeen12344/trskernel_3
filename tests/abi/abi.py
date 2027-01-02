@@ -19,30 +19,28 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 TYPES = ROOT / 'rust/types/src'
 CONFIG = [ROOT / 'config/config.h', ROOT / 'config/config_func.h']
 
-# Headers whose types and constants must all be in Rust
+# Headers whose types and constants must all be in Rust. What only the kernel
+# uses (rust/types/src/kernel.rs) has no C side.
 HEADERS = ['include/tk/typedef.h', 'include/tk/errno.h', 'include/tk/syscall.h',
-           'include/tk/dbgspt.h', 'include/tk/syslib.h', 'include/sys/queue.h',
-           'kernel/knlinc/kernel.h', 'kernel/tkernel/winfo.h', 'kernel/tkernel/timer.h',
+           'include/tk/dbgspt.h', 'include/tk/syslib.h',
            'include/tk/sysdepend/cpu/core/armv7m/cpudef.h',
            'include/tk/sysdepend/cpu/core/riscv/cpudef.h']
 CONSTANT_PREFIXES = ('E_', 'TA_', 'TTS_', 'TTW_', 'TWF_', 'TCYC_', 'TALM_', 'TSS_', 'TPW_',
                      'TSK_', 'TPRI_', 'TD_', 'TDK_', 'TDA_', 'TDC_', 'TDV_', 'TDN_', 'TN_',
-                     'L_', 'TMO_', 'DDS_', 'TDE_')
+                     'L_', 'TMO_', 'TDE_')
 # C names that are deliberately not in Rust
 NOT_PORTED = {
     '_B', '_H', '_W', '_D', '_UB', '_UH', '_UW', '_UD',    # volatile access
-    'LSYSTIM',      # internal to timer.c, ported with it
     'size_t',       # usize
 }
 # Rust names with no C counterpart to compare with
-RUST_ONLY = {'KLOCKWAIT', 'KLOCKED', 'TRUE', 'FALSE'}
+RUST_ONLY = {'TRUE', 'FALSE'}
 # Bit fields: C cannot take their offset; checked by hand below
-BIT_FIELDS = {('TCB', 'klock'), ('T_DEVREQ', 'cmd_abort')}
+BIT_FIELDS = {('T_DEVREQ', 'cmd_abort')}
 
 C_CONDITIONS = {
     'target_arch = "arm"': 'defined(CPU_CORE_ARMV7M)',
     'target_arch = "riscv32"': 'defined(CPU_CORE_RISCV)',
-    'use_func_td_inf_tsk': 'defined(USE_FUNC_TD_INF_TSK)',
 }
 
 
@@ -75,7 +73,7 @@ def parse_rust():
     """Items as (kind, name, fields, cfgs); fields are (name, cfgs)."""
     items = []
     for path in sorted(TYPES.glob('*.rs')):
-        if path.name == 'lib.rs':
+        if path.name in ('lib.rs', 'kernel.rs'):
             continue
         cfgs, body = [], None
         for line in path.read_text().splitlines():
@@ -142,7 +140,7 @@ def entries(items):
             yield name, f'(UW)({name})', f'{rs} as u32', cfgs
         elif kind == 'type':
             yield f'sizeof {name}', f'sizeof({name})', f'size_of::<{rs}>() as u32', cfgs
-            if name not in ('FP', 'FUNCP', 'CBACK'):
+            if name not in ('FP', 'FUNCP'):
                 yield f'align {name}', f'__alignof__({name})', f'align_of::<{rs}>() as u32', cfgs
         else:
             yield f'sizeof {name}', f'sizeof({name})', f'size_of::<{rs}>() as u32', cfgs
@@ -158,10 +156,6 @@ def entries(items):
     for name in config_names():
         yield name, f'(UW)({name})', f'trs_types::config::{name} as u32', []
     # Bit fields, by where they are and what they look like in memory
-    yield ('TCB.klock offset', '__builtin_offsetof(TCB, wspec) - 4',
-           'offset_of!(trs_types::TCB, klock) as u32', [])
-    yield 'TCB.klockwait bit', 'klock_word(1, 0)', 'trs_types::KLOCKWAIT', []
-    yield 'TCB.klocked bit', 'klock_word(0, 1)', 'trs_types::KLOCKED', []
     yield ('T_DEVREQ.cmd offset', '__builtin_offsetof(T_DEVREQ, devid) + sizeof(ID)',
            'offset_of!(trs_types::T_DEVREQ, cmd_abort) as u32', [])
     yield 'T_DEVREQ.cmd bits', 'devreq_word(-3, 0)', 'devreq(-3, false).cmd_abort', []
@@ -172,20 +166,6 @@ def entries(items):
 C_HEAD = '''/* Written by tests/abi/abi.py */
 #include <tk/tkernel.h>
 #include <tk/dbgspt.h>
-#include "kernel.h"
-#include "task.h"
-#include "ready_queue.h"
-#include "wait.h"
-#include "klock.h"
-
-static UW klock_word( int wait, int held )
-{
-	static TCB	tcb;
-
-	tcb.klockwait = wait;
-	tcb.klocked = held;
-	return *(UW*)((UB*)&tcb + __builtin_offsetof(TCB, wspec) - 4);
-}
 
 static UW devreq_word( int cmd, int abort )
 {

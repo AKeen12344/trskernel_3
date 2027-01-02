@@ -26,6 +26,8 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 BUILD = os.path.join(TESTS, 'build')
 AREA = 'rust/'
+# Tests, not code under test
+NOT_MEASURED = 'rust/selftest/'
 MISSED = os.path.join(BUILD, 'coverage_missed.txt')
 BASELINE = os.path.join(TESTS, 'coverage_baseline.txt')
 # The idle loop: assembly with nothing to measure, and most of the log
@@ -74,7 +76,7 @@ def locate(elf, addrs, inlined):
             continue
         path, _, num = loc.split(' ')[0].rpartition(':')
         path = os.path.relpath(os.path.normpath(path), ROOT)
-        if path.startswith(AREA) and num.isdigit() and num != '0':
+        if path.startswith(AREA) and not path.startswith(NOT_MEASURED) and num.isdigit() and num != '0':
             yield addr, path, int(num)
 
 

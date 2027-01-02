@@ -21,7 +21,23 @@ VERSION = '0.29.4'
 ERRNO = ROOT / 'rust/types/src/errno.rs'
 PRIMITIVE = ROOT / 'rust/types/src/primitive.rs'
 SYSCALL = ROOT / 'rust/types/src/syscall.rs'
+DBGSPT = ROOT / 'rust/types/src/dbgspt.rs'
+SYSLIB = ROOT / 'rust/types/src/syslib.rs'
+ARCH = ROOT / 'rust/types/src/arch.rs'
 KERNEL = ROOT / 'rust/kernel/src/lib.rs'
+LIBRARY = ROOT / 'rust/syslib/src/lib.rs'
+MONITOR = ROOT / 'rust/monitor/src/lib.rs'
+DRIVERS = ROOT / 'rust/drivers/src/lib.rs'
+DEV_SER = ROOT / 'rust/drivers/src/api/ser.rs'
+DEV_I2C = ROOT / 'rust/drivers/src/api/i2c.rs'
+SER_MODE = ROOT / 'rust/drivers/src/api/ser_mode_stm32l4.rs'
+
+# The system library calls, in the order of syslib.h
+LOCKS = ('CreateLock', 'DeleteLock', 'Lock', 'Unlock')
+MULTI_LOCKS = ('CreateMLock', 'DeleteMLock', 'MLockTmo', 'MLock', 'MUnlock')
+MEMORY = ('Kmalloc', 'Kcalloc', 'Krealloc', 'Kfree')
+MONITOR_CALLS = ('libtm_init', 'tm_getchar', 'tm_putchar', 'tm_getline',
+                 'tm_putstring', 'tm_printf', 'tm_sprintf')
 
 # Constants of these Rust types are unsigned in C, and written in hexadecimal
 UNSIGNED = {'UB', 'UH', 'UW', 'UD', 'UINT', 'ATR', 'RELTIM'}
@@ -35,6 +51,7 @@ PLAIN = {'int8_t': 'signed char', 'int16_t': 'signed short',
 NATIVE = {'INT': 'signed int', 'UINT': 'unsigned int'}
 
 # System calls that are declared only in some configurations
+GUARDS_TD = ('td_get_reg', 'td_set_reg')
 GUARDS = {'TK_SUPPORT_REGOPS': ('tk_get_reg', 'tk_set_reg'),
           'NUM_COPROCESSOR > 0': ('tk_get_cpr', 'tk_set_cpr')}
 
@@ -106,12 +123,14 @@ def declarations(source):
     return names, text
 
 
-def structs(text):
+def structs(text, pick=lambda name: True):
     """The structs in `text`, with the tags and members C code expects."""
     blocks = re.findall(r'((?:^//[^\n]*\n)*)^typedef struct (\w+) \{\n(.*?)^\} \2;\n',
                         text, flags=re.M | re.S)
     out = []
     for doc, name, body in blocks:
+        if not pick(name):
+            continue
         # A member under #if is followed by a lone `;`
         body = re.sub(r'(\w+\[\w+\])\n#endif\n +;', r'\1;\n#endif', body)
         body = body.replace('#if defined(USE_OBJECT_NAME)', '#if USE_OBJECT_NAME')
@@ -119,6 +138,7 @@ def structs(text):
                  for line in body.splitlines()]
         lines = trailing_comments(lines)
         body = '\n'.join(lines) + '\n'
+        body = re.sub(r'\bconst\b', 'CONST', body)
         body = re.sub(r'^  //', '//', body, flags=re.M)
         body = re.sub(r'struct (T_\w+)', lambda m: f'struct {m[1].lower()}', body)
         if name == 'T_CTSK':
@@ -165,59 +185,157 @@ def basic_types():
     }
 
 
-def prototypes():
-    """The system calls the kernel exports, by name."""
-    text = cbindgen(KERNEL, options='documentation = false')
+def prototypes(source, const='CONST'):
+    """The functions the modules of one crate export, by name."""
+    text = cbindgen(source, options='documentation = false')
     text = re.sub(r'^#.*\n', '', text, flags=re.M)
     calls = {}
     for statement in re.sub(r'\s+', ' ', text).split(';'):
-        call = re.fullmatch(r' ?(?!extern\b)([A-Za-z_][\w ]*?[ *])(tk_\w+)\((.*)\)', statement)
+        call = re.fullmatch(r' ?(?!extern\b)([A-Za-z_][\w ]*?[ *])(\w+)\((.*)\)', statement)
         if not call:
             continue
         result, name, args = call.groups()
-        if name in calls and args.split()[-1].lstrip('*').startswith('_'):
-            continue            # the version for a processor that ignores them
-        args = re.sub(r'\bconst\b', 'CONST', args)
+        unused = re.search(r'[ *]_\w', args)
+        if name in calls and unused:
+            continue            # the version for a configuration that ignores them
+        args = re.sub(r'[ *]_(?=\w)', lambda m: m[0][0], args)
+        args = re.sub(r'\bconst\b', const, args)
         calls[name] = f'IMPORT {result}{name}({args});'
     return calls
+
+
+def declare(calls, names):
+    return '\n'.join(calls[name] for name in names)
+
+
+def enumerators(found):
+    """Constants as the members of a C enum."""
+    members = []
+    for name, text in found:
+        value = re.search(r'\((-?\w+?)U?\)', text)[1]
+        value = int(value, 0)
+        value = str(value) if value < 0 else f'0x{value:02x}'
+        comment = re.search(r'/\*.*\*/', text)
+        comma = '' if name == found[-1][0] else ','
+        members.append(f'\t{name}\t= {value}{comma}' + (f'\t{comment[0]}' if comment else ''))
+    return '\n'.join(members)
 
 
 def syscalls():
     """The parts of syscall.h."""
     found = constants(SYSCALL)
     events = [(name, text) for name, text in found if name.startswith('TDE_')]
-    members = []
-    for name, text in events:
-        value = int(re.search(r'\((?:0x)?(\w+?)U?\)', text)[1], 16 if '0x' in text else 10)
-        comment = re.search(r'/\*.*\*/', text)
-        members.append(f'\t{name}\t= 0x{value:02x},' + (f'\t{comment[0]}' if comment else ''))
-    members[-1] = members[-1].replace(',', '', 1)
-
-    calls = prototypes()
+    calls = {name: text for name, text in prototypes(KERNEL).items()
+             if name.startswith('tk_')}
     guarded = []
     for condition, names in GUARDS.items():
         lines = '\n'.join(calls.pop(name) for name in names)
         guarded.append(f'#if {condition}\n{lines}\n#endif')
     return {
         'CONSTANTS': lines_of(found, lambda name: name.startswith('TDE_')),
-        'EVENTS': '\n'.join(members),
+        'EVENTS': enumerators(events),
         'STRUCTS': structs(declarations(SYSCALL)[1]),
         'PROTOTYPES': '\n'.join(calls.values()),
         'GUARDED': '\n\n'.join(guarded),
     }
 
 
+def debugger():
+    """The parts of dbgspt.h."""
+    calls = {name: text for name, text in prototypes(KERNEL).items()
+             if name.startswith('td_')}
+    registers = declare(calls, GUARDS_TD)
+    for name in GUARDS_TD:
+        del calls[name]
+
+    def group(name):
+        return ('td_lst_', 'td_ref_', '').index(
+            next(p for p in ('td_lst_', 'td_ref_', '') if name.startswith(p))
+        ) + 2 * name.endswith('_que')
+
+    return {
+        'CONSTANTS': lines_of(constants(DBGSPT)),
+        'STRUCTS': structs(declarations(DBGSPT)[1]),
+        'PROTOTYPES': declare(calls, sorted(calls, key=group)),
+        'REGISTERS': registers,
+    }
+
+
+def library():
+    """The parts of syslib.h."""
+    text = declarations(SYSLIB)[1]
+    calls = prototypes(LIBRARY)
+    # C gives sizes as size_t, which is SZ unless <stddef.h> is used
+    memory = declare(calls, MEMORY).replace('SZ ', 'size_t ')
+    return {
+        'LOCK': structs(text, lambda n: n == 'FastLock'),
+        'LOCK_CALLS': declare(calls, LOCKS),
+        'MLOCK': structs(text, lambda n: n == 'FastMLock'),
+        'MLOCK_CALLS': declare(calls, MULTI_LOCKS),
+        'MEMORY_CALLS': memory,
+        'TIMER_CONSTANTS': lines_of(constants(SYSLIB)),
+        'TIMER': structs(text, lambda n: n.endswith('PTMR')),
+    }
+
+
+def registers(arch):
+    """The register packets of one processor."""
+    blocks = [block for block in ARCH.read_text().split('\n\n')
+              if f'target_arch = "{arch}"' in block or 'target_arch' not in block]
+    with tempfile.TemporaryDirectory() as tmp:
+        source = pathlib.Path(tmp) / 'arch.rs'
+        source.write_text('\n\n'.join(blocks))
+        text = declarations(source)[1]
+    return {
+        'STRUCTS': structs(text, lambda n: n != 'T_COPREGS'),
+        'COPROCESSOR': structs(text, lambda n: n == 'T_COPREGS'),
+    }
+
+
+def monitor():
+    """The parts of tmonitor.h."""
+    return {'PROTOTYPES': declare(prototypes(MONITOR, 'const'), MONITOR_CALLS)}
+
+
+def device(unit, source=None):
+    """The parts of a driver's header."""
+    calls = prototypes(DRIVERS)
+    parts = {'INIT': calls[f'dev_init_{unit}']}
+    if unit == 'i2c':
+        parts['CALLS'] = declare(calls, ('i2c_read_reg', 'i2c_write_reg'))
+    if source:
+        found = constants(source)
+        parts['NUMBERS'] = enumerators([f for f in found if f[0].startswith('TDN_')])
+        parts['CONSTANTS'] = lines_of(found, lambda name: name.startswith('TDN_'))
+        parts['STRUCTS'] = structs(declarations(source)[1])
+    return parts
+
+
+# Each header, its template and what goes into it
 HEADERS = {
-    'include/tk/errno.h': lambda: {'CONSTANTS': lines_of(constants(ERRNO))},
-    'include/tk/typedef.h': basic_types,
-    'include/tk/syscall.h': syscalls,
+    'include/tk/errno.h': ('errno.h', lambda: {'CONSTANTS': lines_of(constants(ERRNO))}),
+    'include/tk/typedef.h': ('typedef.h', basic_types),
+    'include/tk/syscall.h': ('syscall.h', syscalls),
+    'include/tk/dbgspt.h': ('dbgspt.h', debugger),
+    'include/tk/syslib.h': ('syslib.h', library),
+    'include/tk/sysdepend/cpu/core/armv7m/cpudef.h':
+        ('cpudef_armv7m.h', lambda: registers('arm')),
+    'include/tk/sysdepend/cpu/core/riscv/cpudef.h':
+        ('cpudef_riscv.h', lambda: registers('riscv32')),
+    'include/tm/tmonitor.h': ('tmonitor.h', monitor),
+    'device/include/dev_adc.h': ('dev_adc.h', lambda: device('adc')),
+    'device/include/dev_i2c.h': ('dev_i2c.h', lambda: device('i2c', DEV_I2C)),
+    'device/include/dev_ser.h': ('dev_ser.h', lambda: device('ser', DEV_SER)),
+    'device/ser/sysdepend/stm32l4/ser_mode_sysdep.h':
+        ('ser_mode_stm32l4.h', lambda: {'CONSTANTS': lines_of(constants(SER_MODE))}),
 }
 
 
 def generate(header):
-    parts = HEADERS[header]()
-    template = (TEMPLATES / f'{pathlib.Path(header).name}.in').read_text()
-    return re.sub(r'@([A-Z]+)@', lambda m: parts[m[1]], template)
+    template, parts = HEADERS[header]
+    parts = parts()
+    text = (TEMPLATES / f'{template}.in').read_text()
+    return re.sub(r'@([A-Z_]+)@', lambda m: parts[m[1]], text)
 
 
 def main():

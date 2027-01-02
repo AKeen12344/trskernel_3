@@ -6,7 +6,7 @@
 // The safety rule above is the same for every function
 #![allow(clippy::missing_safety_doc)]
 
-use trs_types::{ER, ID, UINT};
+use trs_types::{ER, ID, UB, UINT};
 
 /// Where the object keeps its name.
 #[cfg(use_object_name)]
@@ -80,7 +80,7 @@ unsafe fn copy_name(to: *mut u8, from: *const u8) {
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn td_ref_dsname(_type: UINT, _id: ID, _dsname: *mut u8) -> ER {
+pub unsafe extern "C" fn td_ref_dsname(_type: UINT, _id: ID, _dsname: *mut UB) -> ER {
     #[cfg(use_object_name)]
     let result = name_of(_type, _id).map(|name| {
         copy_name(_dsname, name);
@@ -92,7 +92,7 @@ pub unsafe extern "C" fn td_ref_dsname(_type: UINT, _id: ID, _dsname: *mut u8) -
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn td_set_dsname(_type: UINT, _id: ID, _dsname: *const u8) -> ER {
+pub unsafe extern "C" fn td_set_dsname(_type: UINT, _id: ID, _dsname: *const UB) -> ER {
     #[cfg(use_object_name)]
     let result = name_of(_type, _id).map(|name| {
         copy_name(name, _dsname);

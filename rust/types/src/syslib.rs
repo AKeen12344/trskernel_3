@@ -33,8 +33,11 @@ pub struct FastMLock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct T_DPTMR {
+    /// Extended information
     pub exinf: *mut c_void,
+    /// Physical timer attribute
     pub ptmratr: ATR,
+    /// Physical timer handler address
     pub ptmrhdr: FP,
 }
 
@@ -42,7 +45,10 @@ pub struct T_DPTMR {
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct T_RPTMR {
+    /// Physical timer clock frequency
     pub ptmrclk: UW,
+    /// Maximum count
     pub maxcount: UW,
+    /// Handler support
     pub defhdr: BOOL,
 }

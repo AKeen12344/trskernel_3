@@ -1,5 +1,5 @@
 //! Memory and string functions (was `kernel/tstdlib/string.c`), with the C
-//! names so that the remaining C code keeps calling them.
+//! names.
 //!
 //! # Safety
 //! Every function takes C pointers: the areas and strings they point to must
@@ -28,28 +28,6 @@ pub unsafe extern "C" fn knl_memcpy(dst: *mut c_void, src: *const c_void, n: SZ)
     dst
 }
 
-#[no_mangle]
-pub unsafe extern "C" fn knl_strlen(s: *const c_char) -> SZ {
-    let mut len = 0;
-    while *s.add(len) != 0 {
-        len += 1;
-    }
-    len as SZ
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn knl_strcpy(dst: *mut c_char, src: *const c_char) -> *mut c_char {
-    let mut i = 0;
-    loop {
-        let c = *src.add(i);
-        *dst.add(i) = c;
-        if c == 0 {
-            return dst;
-        }
-        i += 1;
-    }
-}
-
 /// Write exactly `n` bytes: the string, cut short (without a terminator) or
 /// padded with zeros.
 #[no_mangle]
@@ -68,22 +46,5 @@ pub unsafe extern "C" fn knl_strncpy(dst: *mut c_char, src: *const c_char, n: SZ
         *dst.add(i) = 0;
         i += 1;
     }
-    dst
-}
-
-/// The difference of the first bytes that differ, taken as unsigned.
-#[no_mangle]
-pub unsafe extern "C" fn knl_strcmp(s1: *const c_char, s2: *const c_char) -> c_int {
-    let (a, b) = (s1.cast::<u8>(), s2.cast::<u8>());
-    let mut i = 0;
-    while *a.add(i) != 0 && *a.add(i) == *b.add(i) {
-        i += 1;
-    }
-    c_int::from(*a.add(i)) - c_int::from(*b.add(i))
-}
-
-#[no_mangle]
-pub unsafe extern "C" fn knl_strcat(dst: *mut c_char, src: *const c_char) -> *mut c_char {
-    knl_strcpy(dst.add(knl_strlen(dst) as usize), src);
     dst
 }
